@@ -1,3 +1,7 @@
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import {
   ArrowDown,
   ArrowRight,
@@ -15,7 +19,7 @@ import {
   UserRound,
   Wallet,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { useEffect, useRef } from 'react';
 import type { PklStoreData, TabId } from '../types/pkl';
 import {
   formatHariTanggalIndo,
@@ -23,8 +27,10 @@ import {
   formatTanggalIndo,
   hitungDurasiJam,
 } from '../utils/format';
-import { AnimatedNumber, AnimatedProgressBar, EASE_OUT_EXPO } from './MotionPrimitives';
+import { AnimatedNumber, AnimatedProgressBar } from './MotionPrimitives';
 import { UsageGuideSection } from './UsageGuideSection';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface HomeViewProps {
   data: PklStoreData;
@@ -49,6 +55,7 @@ function computePeriodProgress(startStr: string, endStr: string) {
 
 export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: HomeViewProps) {
   const { profile, materi, keuangan, kegiatan } = data;
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const totalTargetJam = materi.reduce((s, m) => s + m.targetJam, 0);
   const totalJamTerpenuhi = materi.reduce((s, m) => s + m.jamTerpenuhi, 0);
@@ -89,12 +96,106 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
     .slice(0, 4);
 
   const period = computePeriodProgress(profile.periodeMulai, profile.periodeSelesai);
-
   const sekolahLabel = profile.sekolah || 'Sekolah Kejuruan';
   const dudiLabel = profile.namaDudi || 'Instansi / Tempat PKL belum diatur';
 
+  // Lenis smooth scroll synced to GSAP ticker (battery-safe: skipped on reduced-motion)
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    const lenis = new Lenis({
+      lerp: 0.09,
+      smoothWheel: true,
+      syncTouch: false,
+      anchors: true,
+    });
+
+    const onLenisScroll = () => ScrollTrigger.update();
+    lenis.on('scroll', onLenisScroll);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.off('scroll', onLenisScroll);
+      lenis.destroy();
+    };
+  }, []);
+
+  // Scoped GSAP animations: hero entrance, dossier parallax, and ScrollTrigger.batch reveals
+  useGSAP(
+    () => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) return;
+
+      // 1. Hero masked line entrance (GPU transform + opacity only)
+      gsap.from('.hero-reveal', {
+        y: 22,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+
+      // 2. Hero dossier card parallax depth on scroll
+      gsap.to('.hero-parallax-front', {
+        y: -18,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero-section',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.8,
+        },
+      });
+
+      gsap.to('.hero-parallax-back', {
+        y: 24,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero-section',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.8,
+        },
+      });
+
+      // 3. Batch scroll reveals for sections & cards (runs once for battery efficiency)
+      ScrollTrigger.batch('.scroll-reveal-card', {
+        start: 'top 86%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.fromTo(
+            batch,
+            { y: 20, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.07,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            },
+          );
+        },
+      });
+    },
+    { scope: containerRef },
+  );
+
+  // SVG gauge geometry for Hero Dossier
+  const gaugeRadius = 42;
+  const gaugeCirc = 2 * Math.PI * gaugeRadius;
+  const gaugeOffset = gaugeCirc - (persenMateri / 100) * gaugeCirc;
+
   return (
-    <div className="space-y-8 sm:space-y-12 pb-8">
+    <div ref={containerRef} className="space-y-10 sm:space-y-14 pb-10">
       {/* Public Top Bar (when visitor/teacher is not signed in) */}
       {!isAuthenticated && (
         <header className="sticky top-0 z-30 -mx-3.5 sm:-mx-6 lg:-mx-8 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md px-3.5 sm:px-6 lg:px-8 pt-safe">
@@ -122,90 +223,168 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenLogin}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#1E3A8A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              <span>Masuk Siswa</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <a
+                href="#progres-siswa"
+                className="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+              >
+                Progres Siswa
+              </a>
+              <button
+                type="button"
+                onClick={onOpenLogin}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#1E3A8A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Masuk Siswa</span>
+              </button>
+            </div>
           </div>
         </header>
       )}
 
-      {/* Promotional Hero Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
-        className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-8 sm:px-10 sm:py-12"
-      >
-        <div className="max-w-3xl space-y-5">
-          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-slate-900 leading-[1.1]">
-            Buku Saku &amp; Pemantauan Progres PKL Digital
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-            Portal dokumentasi Praktik Kerja Lapangan{' '}
-            <span className="font-semibold text-slate-900">{sekolahLabel}</span>. Fleksibel untuk
-            semua program keahlian dan lokasi industri agar guru pembimbing dapat memantau capaian
-            siswa secara transparan dan terukur.
-          </p>
+      {/* Editorial Split Hero with Parallax Visual Dossier */}
+      <section className="hero-section relative overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white px-5 py-8 sm:px-10 sm:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left: Editorial Copy & CTAs */}
+          <div className="lg:col-span-7 space-y-5">
+            <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
+              <GraduationCap className="h-3.5 w-3.5" />
+              <span>{sekolahLabel} · Portal PKL Digital</span>
+            </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
-            {isAuthenticated ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('dashboard')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
-                >
-                  <LayoutDashboard className="h-4 w-4" />
-                  <span>Buka Dashboard Saya</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('kegiatan')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-[#F8FAFC] active:scale-[0.98] transition-all"
-                >
-                  <ClipboardList className="h-4 w-4 text-slate-600" />
-                  <span>Catat Jurnal Hari Ini</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={onOpenLogin}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
-                >
-                  <LogIn className="h-4 w-4" />
-                  <span>Masuk untuk Kelola PKL</span>
-                </button>
-                <a
-                  href="#progres-siswa"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-[#F8FAFC] active:scale-[0.98] transition-all"
-                >
-                  <span>Lihat Progres Siswa</span>
-                  <ArrowDown className="h-4 w-4 text-slate-500" />
-                </a>
-              </>
-            )}
+            <h1 className="hero-reveal font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-slate-900 leading-[1.08]">
+              Pantau Progres &amp; Jurnal PKL Secara Terstruktur
+            </h1>
+
+            <p className="hero-reveal text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              Dokumentasi resmi capaian kompetensi keahlian, jurnal kegiatan harian, dan rekapitulasi
+              kas siswa. Terbuka untuk dipantau guru pembimbing, terisolasi aman per akun siswa.
+            </p>
+
+            <div className="hero-reveal flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+              {isAuthenticated ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('dashboard')}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+                  >
+                    <LayoutDashboard className="h-4 w-4" />
+                    <span>Buka Dashboard Saya</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('kegiatan')}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-[#F8FAFC] active:scale-[0.98] transition-all"
+                  >
+                    <ClipboardList className="h-4 w-4 text-slate-600" />
+                    <span>Catat Jurnal Hari Ini</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenLogin}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    <span>Masuk untuk Kelola PKL</span>
+                  </button>
+                  <a
+                    href="#progres-siswa"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-[#F8FAFC] active:scale-[0.98] transition-all"
+                  >
+                    <span>Lihat Progres Siswa</span>
+                    <ArrowDown className="h-4 w-4 text-slate-500" />
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Right: 2-Layer Parallax Visual PKL Dossier */}
+          <div className="lg:col-span-5 relative py-2">
+            {/* Back parallax layer */}
+            <div
+              aria-hidden="true"
+              className="hero-parallax-back hidden sm:block absolute -right-2 top-6 left-6 bottom-0 rounded-2xl border border-[#E2E8F0] bg-[#F1F5F9]"
+            />
+
+            {/* Front parallax layer */}
+            <div className="hero-reveal hero-parallax-front relative rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 sm:p-6 space-y-5">
+              <div className="flex items-center gap-4">
+                <div className="relative h-24 w-24 shrink-0 flex items-center justify-center">
+                  <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={gaugeRadius}
+                      fill="none"
+                      stroke="#E2E8F0"
+                      strokeWidth="8"
+                    />
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={gaugeRadius}
+                      fill="none"
+                      stroke="#1E3A8A"
+                      strokeWidth="8"
+                      strokeLinecap="round"
+                      strokeDasharray={gaugeCirc}
+                      strokeDashoffset={gaugeOffset}
+                      className="transition-[stroke-dashoffset] duration-700 ease-out"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <AnimatedNumber
+                      value={persenMateri}
+                      formatter={(v) => `${Math.round(v)}%`}
+                      className="font-display text-xl font-bold text-slate-900"
+                    />
+                    <span className="text-[10px] font-semibold text-slate-500">Materi</span>
+                  </div>
+                </div>
+
+                <div className="min-w-0 space-y-1">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#047857]">
+                    <CheckCircle2 className="h-3 w-3" />
+                    {kegiatanTerparaf}/{kegiatan.length} Jurnal Diparaf
+                  </span>
+                  <p className="font-display text-lg font-bold text-slate-900 truncate">
+                    {profile.namaSiswa}
+                  </p>
+                  <p className="text-xs text-slate-600 truncate">{dudiLabel}</p>
+                </div>
+              </div>
+
+              <div className="border-t border-[#E2E8F0] pt-4 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <p className="text-slate-500">Jam Praktik</p>
+                  <p className="mt-0.5 font-semibold text-slate-900 tabular-nums">
+                    {totalJamTerpenuhi} / {totalTargetJam} jam
+                  </p>
+                </div>
+                <div>
+                  <p className="text-slate-500">Hari Pelaksanaan</p>
+                  <p className="mt-0.5 font-semibold text-slate-900 tabular-nums">
+                    {period.totalDays > 0
+                      ? `Hari ${period.elapsedDays} / ${period.totalDays}`
+                      : `${kegiatan.length} hari tercatat`}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </motion.section>
+      </section>
 
       {/* Teacher-Facing Live Student Progress Showcase */}
-      <motion.section
-        id="progres-siswa"
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-        className="space-y-5 scroll-mt-20"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <section id="progres-siswa" className="space-y-5 scroll-mt-20">
+        <div className="scroll-reveal-card flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
               Laporan Progres Siswa
@@ -221,7 +400,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
         </div>
 
         {/* Student Identity + Timeline + 4 Core Progress Metrics */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+        <div className="scroll-reveal-card rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
           <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
@@ -328,8 +507,8 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
           </div>
         </div>
 
-        {/* Detailed Competency Breakdown (With Kompetensi Dasar & Kendala/Solusi) */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+        {/* Detailed Competency Breakdown */}
+        <div className="scroll-reveal-card rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
             <h3 className="font-display text-sm font-bold text-slate-900">
               Detail Program Materi &amp; Evaluasi Kendala
@@ -407,7 +586,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
 
         {/* Detailed Recent Journal + Expense Categories Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
+          <div className="scroll-reveal-card lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
               <h3 className="font-display text-sm font-bold text-slate-900">
                 Aktivitas Jurnal Terkini
@@ -463,7 +642,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
+          <div className="scroll-reveal-card lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
               <h3 className="font-display text-sm font-bold text-slate-900">
                 Proporsi Biaya Selama PKL
@@ -499,19 +678,15 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
             </div>
           </div>
         </div>
-      </motion.section>
+      </section>
 
-      {/* Usage Guide Module (Accessible directly on Home) */}
-      <UsageGuideSection />
+      {/* Usage Guide Module */}
+      <div className="scroll-reveal-card">
+        <UsageGuideSection />
+      </div>
 
       {/* Promotional Value Proposition Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-        className="space-y-4"
-      >
+      <section className="scroll-reveal-card space-y-4">
         <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
           Dirancang untuk Siswa, Pembimbing &amp; Industri
         </h2>
@@ -550,7 +725,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
             </p>
           </div>
         </div>
-      </motion.section>
+      </section>
 
       {/* Clean Footer */}
       <footer className="border-t border-[#E2E8F0] pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">

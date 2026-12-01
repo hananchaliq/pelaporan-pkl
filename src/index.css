@@ -1,5 +1,6 @@
 @import "@fontsource-variable/newsreader";
 @import "@fontsource-variable/instrument-sans";
+@import "lenis/dist/lenis.css";
 @import "tailwindcss";
 
 @theme {
