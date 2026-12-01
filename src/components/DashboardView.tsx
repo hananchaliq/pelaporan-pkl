@@ -11,6 +11,7 @@ import { motion } from 'motion/react';
 import type { PklStoreData, TabId } from '../types/pkl';
 import { formatRupiah, formatTanggalIndo, hitungDurasiJam } from '../utils/format';
 import { AnimatedNumber, AnimatedProgressBar, EASE_OUT_EXPO } from './MotionPrimitives';
+import { UsageGuideSection } from './UsageGuideSection';
 
 interface DashboardViewProps {
   data: PklStoreData;
@@ -267,6 +268,9 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
           )}
         </section>
       </div>
+
+      {/* Collapsible Usage Guide Module */}
+      <UsageGuideSection compact />
     </div>
   );
 }

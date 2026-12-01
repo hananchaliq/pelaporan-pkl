@@ -39,7 +39,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
     setEditingId(null);
     setForm({
       ...EMPTY_FORM,
-      kode: `PPLG-0${items.length + 1}`,
+      kode: `PKL-${String(items.length + 1).padStart(2, '0')}`,
     });
     setModalOpen(true);
   };

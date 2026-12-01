@@ -31,9 +31,9 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        className="w-full max-w-2xl rounded-xl border border-slate-200 bg-white shadow-xl max-h-[90vh] flex flex-col"
+        className="w-full max-w-2xl rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] bg-white shadow-xl max-h-[90dvh] flex flex-col pb-safe"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
           <div>
             <h2 className="text-base font-bold text-slate-900">
               Identitas Siswa &amp; Lokasi PKL
@@ -84,9 +84,10 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
               <input
                 type="text"
                 required
+                placeholder="Contoh: XI TKJ / XII AKL / XI PPLG"
                 value={form.kelasJurusan}
                 onChange={(e) => setForm({ ...form, kelasJurusan: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
               />
             </div>
             <div>
@@ -96,9 +97,10 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
               <input
                 type="text"
                 required
+                placeholder="Contoh: MAKN Ende / SMK Negeri 1"
                 value={form.sekolah}
                 onChange={(e) => setForm({ ...form, sekolah: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
               />
             </div>
           </div>
@@ -113,9 +115,10 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
               <input
                 type="text"
                 required
+                placeholder="Contoh: PT. Telkom / Dinas Kominfo / Bengkel Maju"
                 value={form.namaDudi}
                 onChange={(e) => setForm({ ...form, namaDudi: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
               />
             </div>
             <div>

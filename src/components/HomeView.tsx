@@ -6,17 +6,25 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardList,
+  Clock,
   FileText,
   GraduationCap,
   LayoutDashboard,
   LogIn,
   ShieldCheck,
   UserRound,
+  Wallet,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { PklStoreData, TabId } from '../types/pkl';
-import { formatHariTanggalIndo, formatTanggalIndo } from '../utils/format';
+import {
+  formatHariTanggalIndo,
+  formatRupiah,
+  formatTanggalIndo,
+  hitungDurasiJam,
+} from '../utils/format';
 import { AnimatedNumber, AnimatedProgressBar, EASE_OUT_EXPO } from './MotionPrimitives';
+import { UsageGuideSection } from './UsageGuideSection';
 
 interface HomeViewProps {
   data: PklStoreData;
@@ -25,22 +33,68 @@ interface HomeViewProps {
   onOpenLogin: () => void;
 }
 
+function computePeriodProgress(startStr: string, endStr: string) {
+  const start = new Date(startStr).getTime();
+  const end = new Date(endStr).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end) || end <= start) {
+    return { totalDays: 0, elapsedDays: 0, percent: 0 };
+  }
+  const dayMs = 86_400_000;
+  const totalDays = Math.max(1, Math.round((end - start) / dayMs));
+  const now = Date.now();
+  const elapsedDays = Math.max(0, Math.min(totalDays, Math.round((now - start) / dayMs)));
+  const percent = Math.min(100, Math.round((elapsedDays / totalDays) * 100));
+  return { totalDays, elapsedDays, percent };
+}
+
 export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: HomeViewProps) {
-  const { profile, materi, kegiatan } = data;
+  const { profile, materi, keuangan, kegiatan } = data;
 
   const totalTargetJam = materi.reduce((s, m) => s + m.targetJam, 0);
   const totalJamTerpenuhi = materi.reduce((s, m) => s + m.jamTerpenuhi, 0);
   const persenMateri =
     totalTargetJam > 0 ? Math.min(100, Math.round((totalJamTerpenuhi / totalTargetJam) * 100)) : 0;
-  const materiSelesai = materi.filter((m) => m.status === 'Selesai').length;
-  const kegiatanTerparaf = kegiatan.filter((k) => k.parafDudi).length;
 
+  const materiSelesai = materi.filter((m) => m.status === 'Selesai').length;
+  const materiBerjalan = materi.filter((m) => m.status === 'Berjalan').length;
+  const materiBelum = materi.filter((m) => m.status === 'Belum Mulai').length;
+
+  const totalJamKegiatan = kegiatan.reduce(
+    (s, k) => s + hitungDurasiJam(k.jamMasuk, k.jamPulang),
+    0,
+  );
+  const kegiatanTerparaf = kegiatan.filter((k) => k.parafDudi).length;
+  const persenParaf =
+    kegiatan.length > 0 ? Math.round((kegiatanTerparaf / kegiatan.length) * 100) : 0;
+
+  const totalPemasukan = keuangan
+    .filter((k) => k.tipe === 'pemasukan')
+    .reduce((s, k) => s + k.nominal, 0);
+  const totalPengeluaran = keuangan
+    .filter((k) => k.tipe === 'pengeluaran')
+    .reduce((s, k) => s + k.nominal, 0);
+  const saldoKas = totalPemasukan - totalPengeluaran;
+
+  const expenseCategories = (() => {
+    const map = new Map<string, number>();
+    keuangan
+      .filter((k) => k.tipe === 'pengeluaran')
+      .forEach((k) => map.set(k.kategori, (map.get(k.kategori) ?? 0) + k.nominal));
+    return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+  })();
+
+  const materiMap = new Map(materi.map((m) => [m.id, m]));
   const recentKegiatan = [...kegiatan]
     .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
-    .slice(0, 3);
+    .slice(0, 4);
+
+  const period = computePeriodProgress(profile.periodeMulai, profile.periodeSelesai);
+
+  const sekolahLabel = profile.sekolah || 'Sekolah Kejuruan';
+  const dudiLabel = profile.namaDudi || 'Instansi / Tempat PKL belum diatur';
 
   return (
-    <div className="space-y-10 sm:space-y-14 pb-8">
+    <div className="space-y-8 sm:space-y-12 pb-8">
       {/* Public Top Bar (when visitor/teacher is not signed in) */}
       {!isAuthenticated && (
         <header className="sticky top-0 z-30 -mx-3.5 sm:-mx-6 lg:-mx-8 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md px-3.5 sm:px-6 lg:px-8 pt-safe">
@@ -64,7 +118,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                 <p className="font-display text-sm font-bold text-slate-900 leading-tight">
                   Buku Saku PKL
                 </p>
-                <p className="text-[11px] text-slate-500">{profile.sekolah}</p>
+                <p className="text-[11px] text-slate-500">{sekolahLabel}</p>
               </div>
             </div>
 
@@ -92,10 +146,10 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
             Buku Saku &amp; Pemantauan Progres PKL Digital
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-            Portal resmi dokumentasi Praktik Kerja Lapangan{' '}
-            <span className="font-semibold text-slate-900">{profile.sekolah}</span>. Dirancang agar
-            guru pembimbing dan pihak industri dapat memantau progres kompetensi siswa secara
-            transparan, rapi, dan siap cetak.
+            Portal dokumentasi Praktik Kerja Lapangan{' '}
+            <span className="font-semibold text-slate-900">{sekolahLabel}</span>. Fleksibel untuk
+            semua program keahlian dan lokasi industri agar guru pembimbing dapat memantau capaian
+            siswa secara transparan dan terukur.
           </p>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
@@ -147,7 +201,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
         id="progres-siswa"
         initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
         className="space-y-5 scroll-mt-20"
       >
@@ -157,7 +211,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
               Laporan Progres Siswa
             </h2>
             <p className="text-sm text-slate-600">
-              Ringkasan pencapaian materi keahlian dan aktivitas PKL yang dapat dipantau pembimbing.
+              Data diperbarui langsung dari isian peserta PKL untuk memudahkan evaluasi pembimbing.
             </p>
           </div>
           <span className="text-xs font-medium text-slate-500 tabular-nums">
@@ -166,107 +220,153 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
           </span>
         </div>
 
-        {/* Student Identity + 3 Core Progress Metrics */}
+        {/* Student Identity + Timeline + 4 Core Progress Metrics */}
         <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
-          <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                  <UserRound className="h-4 w-4 text-[#1E3A8A]" />
-                  {profile.namaSiswa}
-                </span>
-                {profile.nisn && (
-                  <span className="text-xs text-slate-500 tabular-nums">NISN {profile.nisn}</span>
+          <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                    <UserRound className="h-4 w-4 text-[#1E3A8A]" />
+                    {profile.namaSiswa}
+                  </span>
+                  {profile.nisn && (
+                    <span className="text-xs text-slate-500 tabular-nums">NISN {profile.nisn}</span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-600">
+                  {profile.kelasJurusan || 'Program Keahlian belum diatur'} ·{' '}
+                  <span className="font-medium text-slate-800">{dudiLabel}</span>
+                </p>
+                {profile.alamatDudi && (
+                  <p className="text-[11px] text-slate-500">{profile.alamatDudi}</p>
                 )}
               </div>
-              <p className="text-xs text-slate-600">
-                {profile.kelasJurusan || 'Peserta PKL'} ·{' '}
-                <span className="font-medium text-slate-800">
-                  {profile.namaDudi || 'Instansi DU/DI'}
-                </span>
-              </p>
+              <div className="text-xs text-slate-600 space-y-0.5 sm:text-right">
+                {profile.pembimbingSekolah && (
+                  <p>
+                    Pembimbing Sekolah:{' '}
+                    <span className="font-semibold text-slate-800">
+                      {profile.pembimbingSekolah}
+                    </span>
+                  </p>
+                )}
+                {profile.pembimbingDudi && (
+                  <p>
+                    Pembimbing DU/DI:{' '}
+                    <span className="font-semibold text-slate-800">{profile.pembimbingDudi}</span>
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="text-xs text-slate-600 space-y-0.5 sm:text-right">
-              {profile.pembimbingSekolah && (
-                <p>
-                  Pembimbing Sekolah:{' '}
-                  <span className="font-semibold text-slate-800">{profile.pembimbingSekolah}</span>
-                </p>
-              )}
-              {profile.pembimbingDudi && (
-                <p>
-                  Pembimbing DU/DI:{' '}
-                  <span className="font-semibold text-slate-800">{profile.pembimbingDudi}</span>
-                </p>
-              )}
-            </div>
+
+            {period.totalDays > 0 && (
+              <div className="pt-2 border-t border-[#E2E8F0] space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-slate-600 tabular-nums">
+                  <span>Progres Waktu Pelaksanaan PKL</span>
+                  <span className="font-semibold text-slate-900">
+                    Hari ke-{period.elapsedDays} dari {period.totalDays} hari ({period.percent}%)
+                  </span>
+                </div>
+                <AnimatedProgressBar
+                  percent={period.percent}
+                  barClassName="bg-slate-800"
+                  trackClassName="bg-[#E2E8F0]"
+                />
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
             <div className="p-5 space-y-1">
-              <p className="text-xs font-medium text-slate-500">Capaian Program Materi</p>
+              <p className="text-xs font-medium text-slate-500">Capaian Jam Materi</p>
               <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
                 <AnimatedNumber value={persenMateri} formatter={(v) => `${Math.round(v)}%`} />
               </p>
               <p className="text-xs text-slate-600 tabular-nums">
-                {totalJamTerpenuhi} dari {totalTargetJam} jam praktik terpenuhi
+                {totalJamTerpenuhi} / {totalTargetJam} jam terpenuhi
               </p>
             </div>
 
             <div className="p-5 space-y-1">
-              <p className="text-xs font-medium text-slate-500">Modul Kompetensi</p>
+              <p className="text-xs font-medium text-slate-500">Status Modul</p>
               <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
                 <AnimatedNumber
                   value={materiSelesai}
                   formatter={(v) => `${Math.round(v)} / ${materi.length}`}
                 />
               </p>
-              <p className="text-xs text-slate-600">Kompetensi berstatus selesai</p>
+              <p className="text-xs text-slate-600 tabular-nums">
+                {materiBerjalan} berjalan · {materiBelum} belum mulai
+              </p>
             </div>
 
             <div className="p-5 space-y-1">
-              <p className="text-xs font-medium text-slate-500">Jurnal &amp; Paraf DU/DI</p>
+              <p className="text-xs font-medium text-slate-500">Kehadiran &amp; Paraf</p>
               <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
                 <AnimatedNumber value={kegiatan.length} formatter={(v) => `${Math.round(v)} Hari`} />
               </p>
               <p className="text-xs text-[#047857] font-medium inline-flex items-center gap-1 tabular-nums">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                {kegiatanTerparaf} kegiatan sudah diparaf
+                {totalJamKegiatan}j · {kegiatanTerparaf} diparaf ({persenParaf}%)
+              </p>
+            </div>
+
+            <div className="p-5 space-y-1">
+              <p className="text-xs font-medium text-slate-500">Rekap Kas PKL</p>
+              <p
+                className={`font-display text-xl sm:text-2xl font-bold tabular-nums ${
+                  saldoKas >= 0 ? 'text-slate-900' : 'text-[#B91C1C]'
+                }`}
+              >
+                <AnimatedNumber value={saldoKas} formatter={(v) => formatRupiah(Math.round(v))} />
+              </p>
+              <p className="text-[11px] text-slate-600 tabular-nums">
+                Masuk {formatRupiah(totalPemasukan)} · Keluar {formatRupiah(totalPengeluaran)}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Competency Progress + Recent Activities */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
-            <div className="border-b border-[#E2E8F0] px-5 py-3.5">
-              <h3 className="font-display text-sm font-bold text-slate-900">
-                Rincian Progres Materi Keahlian
-              </h3>
+        {/* Detailed Competency Breakdown (With Kompetensi Dasar & Kendala/Solusi) */}
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
+            <h3 className="font-display text-sm font-bold text-slate-900">
+              Detail Program Materi &amp; Evaluasi Kendala
+            </h3>
+            <span className="text-xs text-slate-500 tabular-nums">{materi.length} Modul</span>
+          </div>
+          {materi.length === 0 ? (
+            <div className="px-5 py-8 text-center text-xs text-slate-500">
+              Belum ada modul materi yang ditambahkan oleh siswa.
             </div>
-            {materi.length === 0 ? (
-              <div className="px-5 py-8 text-center text-xs text-slate-500">
-                Belum ada modul materi yang ditambahkan.
-              </div>
-            ) : (
-              <div className="divide-y divide-[#E2E8F0]">
-                {materi.map((m, idx) => {
-                  const pct =
-                    m.targetJam > 0
-                      ? Math.min(100, Math.round((m.jamTerpenuhi / m.targetJam) * 100))
-                      : 0;
-                  return (
-                    <div key={m.id} className="px-5 py-3.5 space-y-2">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <span className="text-[11px] font-semibold text-slate-500 mr-2">
+          ) : (
+            <div className="divide-y divide-[#E2E8F0]">
+              {materi.map((m, idx) => {
+                const pct =
+                  m.targetJam > 0
+                    ? Math.min(100, Math.round((m.jamTerpenuhi / m.targetJam) * 100))
+                    : 0;
+                return (
+                  <div key={m.id} className="px-5 py-4 space-y-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                      <div className="space-y-0.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-slate-700">
                             {m.kode}
                           </span>
-                          <span className="text-sm font-semibold text-slate-900">{m.judul}</span>
+                          <span className="text-sm font-bold text-slate-900">{m.judul}</span>
                         </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          {m.kompetensiDasar}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                          {m.jamTerpenuhi}/{m.targetJam}j
+                        </span>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                             m.status === 'Selesai'
                               ? 'bg-emerald-50 text-[#047857]'
                               : m.status === 'Berjalan'
@@ -274,57 +374,135 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                                 : 'bg-slate-100 text-slate-600'
                           }`}
                         >
-                          {pct}%
+                          {m.status} ({pct}%)
                         </span>
                       </div>
-                      <AnimatedProgressBar
-                        percent={pct}
-                        delay={0.04 * idx}
-                        barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
-                      />
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+                    <AnimatedProgressBar
+                      percent={pct}
+                      delay={0.04 * idx}
+                      barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
+                    />
+                    {(m.catatan || m.kendalaSolusi) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] text-slate-600">
+                        {m.catatan && (
+                          <p>
+                            <strong className="text-slate-800">Catatan:</strong> {m.catatan}
+                          </p>
+                        )}
+                        {m.kendalaSolusi && (
+                          <p>
+                            <strong className="text-slate-800">Kendala &amp; Solusi:</strong>{' '}
+                            {m.kendalaSolusi}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-          <div className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
-            <div className="border-b border-[#E2E8F0] px-5 py-3.5">
+        {/* Detailed Recent Journal + Expense Categories Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
               <h3 className="font-display text-sm font-bold text-slate-900">
                 Aktivitas Jurnal Terkini
               </h3>
+              <span className="text-xs text-slate-500 tabular-nums">
+                {recentKegiatan.length} Terbaru
+              </span>
             </div>
             <div className="divide-y divide-[#E2E8F0] flex-1">
               {recentKegiatan.length === 0 ? (
                 <div className="px-5 py-8 text-center text-xs text-slate-500">
-                  Belum ada catatan aktivitas yang dipublikasikan.
+                  Belum ada catatan aktivitas yang ditambahkan.
                 </div>
               ) : (
-                recentKegiatan.map((item) => (
-                  <div key={item.id} className="px-5 py-3.5 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-900">
-                        {formatHariTanggalIndo(item.tanggal)}
-                      </span>
-                      <span
-                        className={`text-[11px] font-semibold ${
-                          item.parafDudi ? 'text-[#047857]' : 'text-amber-700'
-                        }`}
-                      >
-                        {item.parafDudi ? 'Diparaf DU/DI' : 'Menunggu Paraf'}
-                      </span>
+                recentKegiatan.map((item) => {
+                  const mat = materiMap.get(item.materiId);
+                  const durasi = hitungDurasiJam(item.jamMasuk, item.jamPulang);
+                  return (
+                    <div key={item.id} className="px-5 py-4 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-semibold text-slate-900">
+                            {formatHariTanggalIndo(item.tanggal)}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded bg-[#F1F5F9] px-2 py-0.5 text-[11px] text-slate-700 tabular-nums">
+                            <Clock className="h-3 w-3 text-slate-500" />
+                            {item.jamMasuk}–{item.jamPulang} ({durasi}j)
+                          </span>
+                          {mat && (
+                            <span className="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#1E3A8A]">
+                              {mat.kode}
+                            </span>
+                          )}
+                        </div>
+                        <span
+                          className={`text-[11px] font-semibold ${
+                            item.parafDudi ? 'text-[#047857]' : 'text-amber-700'
+                          }`}
+                        >
+                          {item.parafDudi ? 'Diparaf DU/DI' : 'Menunggu Paraf'}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                        {item.uraian}
+                      </p>
+                      <p className="text-[11px] text-slate-600">
+                        <strong className="text-slate-700">Output:</strong> {item.hasilOutput}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                      {item.uraian}
-                    </p>
-                  </div>
-                ))
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
+              <h3 className="font-display text-sm font-bold text-slate-900">
+                Proporsi Biaya Selama PKL
+              </h3>
+              <Wallet className="h-4 w-4 text-slate-500" />
+            </div>
+            <div className="p-5 flex-1 space-y-4">
+              {expenseCategories.length === 0 ? (
+                <div className="py-6 text-center text-xs text-slate-500">
+                  Belum ada catatan pengeluaran keuangan.
+                </div>
+              ) : (
+                expenseCategories.map(([kat, total], idx) => {
+                  const pct =
+                    totalPengeluaran > 0 ? Math.round((total / totalPengeluaran) * 100) : 0;
+                  return (
+                    <div key={kat} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-800">{kat}</span>
+                        <span className="text-slate-600 tabular-nums">
+                          {formatRupiah(total)} ({pct}%)
+                        </span>
+                      </div>
+                      <AnimatedProgressBar
+                        percent={pct}
+                        delay={0.05 * idx}
+                        barClassName="bg-slate-800"
+                      />
+                    </div>
+                  );
+                })
               )}
             </div>
           </div>
         </div>
       </motion.section>
+
+      {/* Usage Guide Module (Accessible directly on Home) */}
+      <UsageGuideSection />
 
       {/* Promotional Value Proposition Section */}
       <motion.section
@@ -378,14 +556,12 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
       <footer className="border-t border-[#E2E8F0] pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
         <div className="flex items-center gap-2">
           <BookOpen className="h-3.5 w-3.5 text-[#1E3A8A]" />
-          <span>
-            Buku Saku PKL Digital · {profile.sekolah}
-          </span>
+          <span>Buku Saku PKL Digital · {sekolahLabel}</span>
         </div>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1">
             <Building2 className="h-3.5 w-3.5" />
-            {profile.namaDudi}
+            {dudiLabel}
           </span>
           <span className="inline-flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
