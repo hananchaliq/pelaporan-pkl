@@ -1,5 +1,29 @@
 import type { PklStoreData } from '../types/pkl';
 
+export const OWNER_EMAIL = 'hananxpplg@gmail.com';
+
+export function createEmptyPklData(displayName?: string | null): PklStoreData {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    profile: {
+      namaSiswa: displayName?.trim() || 'Siswa PKL',
+      nisn: '',
+      kelasJurusan: '',
+      sekolah: 'MAKN Ende',
+      namaDudi: '',
+      alamatDudi: '',
+      pembimbingDudi: '',
+      pembimbingSekolah: '',
+      periodeMulai: today,
+      periodeSelesai: today,
+      judulLaporan: 'Laporan Praktik Kerja Lapangan (PKL)',
+    },
+    materi: [],
+    keuangan: [],
+    kegiatan: [],
+  };
+}
+
 export const DEFAULT_PKL_DATA: PklStoreData = {
   profile: {
     namaSiswa: 'Hanan',

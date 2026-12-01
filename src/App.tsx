@@ -1,6 +1,6 @@
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppLaunchSplash } from './components/AppLaunchSplash';
 import { DashboardView } from './components/DashboardView';
 import { HomeView } from './components/HomeView';
@@ -11,29 +11,36 @@ import { LoginView } from './components/LoginView';
 import { MateriView } from './components/MateriView';
 import { ProfileModal } from './components/ProfileModal';
 import { Sidebar } from './components/Sidebar';
-import { DEFAULT_PKL_DATA } from './data/defaultData';
-import { auth, isFirebaseConfigured } from './lib/firebase';
+import { createEmptyPklData, DEFAULT_PKL_DATA } from './data/defaultData';
+import { auth } from './lib/firebase';
 import {
   ensureUserPklDocument,
+  isOwnerUser,
   loadLocalPklData,
   saveLocalPklData,
   saveUserPklDocument,
+  subscribePublicShowcase,
   subscribeUserPklDocument,
 } from './services/pklStore';
 import type { PklStoreData, TabId } from './types/pkl';
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(() => !isFirebaseConfigured);
-  const [demoMode, setDemoMode] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [publicData, setPublicData] = useState<PklStoreData>(DEFAULT_PKL_DATA);
+  const [userData, setUserData] = useState<PklStoreData>(() => createEmptyPklData());
 
-  const [data, setData] = useState<PklStoreData>(loadLocalPklData);
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
-  const [syncStatus, setSyncStatus] = useState<'cloud' | 'saving' | 'local'>('local');
 
-  const skipNextRemoteWrite = useRef(false);
+  // Subscribe to public student showcase for teachers/visitors on Home
+  useEffect(() => {
+    const unsub = subscribePublicShowcase((remote) => {
+      setPublicData(remote);
+    });
+    return () => unsub();
+  }, []);
 
   // Listen to Firebase Auth state
   useEffect(() => {
@@ -41,21 +48,18 @@ export function App() {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (nextUser) {
-        setDemoMode(false);
-        setActiveTab('home');
-        setSyncStatus('cloud');
+        setShowLogin(false);
+        setUserData(loadLocalPklData(nextUser.uid));
         try {
           const initial = await ensureUserPklDocument(nextUser);
-          skipNextRemoteWrite.current = true;
-          setData(initial);
-          saveLocalPklData(initial);
+          setUserData(initial);
+          saveLocalPklData(initial, nextUser.uid);
         } catch {
-          // Keep local fallback if offline
+          // Keep cached local data if offline
         }
       } else {
-        setSyncStatus('local');
+        setActiveTab('home');
       }
-      setAuthReady(true);
     });
     return () => unsub();
   }, []);
@@ -64,25 +68,19 @@ export function App() {
   useEffect(() => {
     if (!user) return;
     const unsub = subscribeUserPklDocument(user.uid, (remoteData) => {
-      skipNextRemoteWrite.current = true;
-      setData(remoteData);
-      saveLocalPklData(remoteData);
-      setSyncStatus('cloud');
+      setUserData(remoteData);
+      saveLocalPklData(remoteData, user.uid);
     });
     return () => unsub();
   }, [user]);
 
-  const updateStore = useCallback(
+  const updateUserStore = useCallback(
     (updater: PklStoreData | ((prev: PklStoreData) => PklStoreData)) => {
-      setData((prev) => {
+      if (!user) return;
+      setUserData((prev) => {
         const next = typeof updater === 'function' ? updater(prev) : updater;
-        saveLocalPklData(next);
-        if (user) {
-          setSyncStatus('saving');
-          void saveUserPklDocument(user.uid, next)
-            .then(() => setSyncStatus('cloud'))
-            .catch(() => setSyncStatus('local'));
-        }
+        saveLocalPklData(next, user.uid);
+        void saveUserPklDocument(user, next);
         return next;
       });
     },
@@ -90,18 +88,24 @@ export function App() {
   );
 
   const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const activeData = user ? userData : publicData;
+    const blob = new Blob([JSON.stringify(activeData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `laporan-pkl-${data.profile.namaSiswa.toLowerCase().replace(/\s+/g, '-')}.json`;
+    a.download = `laporan-pkl-${activeData.profile.namaSiswa.toLowerCase().replace(/\s+/g, '-')}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const handleResetData = () => {
-    if (window.confirm('Kembalikan seluruh data ke contoh awal? Perubahan Anda akan ditimpa.')) {
-      updateStore(DEFAULT_PKL_DATA);
+    if (!user) return;
+    const msg = isOwnerUser(user)
+      ? 'Kembalikan seluruh data ke contoh awal? Perubahan Anda akan ditimpa.'
+      : 'Kosongkan seluruh data akun ini? Perubahan Anda akan dihapus.';
+    if (window.confirm(msg)) {
+      const fresh = isOwnerUser(user) ? DEFAULT_PKL_DATA : createEmptyPklData(user.displayName);
+      updateUserStore(fresh);
     }
   };
 
@@ -109,31 +113,41 @@ export function App() {
     if (auth && user) {
       await signOut(auth);
     }
-    setDemoMode(false);
     setActiveTab('home');
   };
 
-  const isAuthenticated = Boolean(user) || demoMode;
+  const activeHomeData = user ? userData : publicData;
 
   return (
     <MotionConfig reducedMotion="user">
       <AppLaunchSplash
         visible={showSplash}
-        sekolah={data.profile.sekolah}
+        sekolah={activeHomeData.profile.sekolah}
         onComplete={() => setShowSplash(false)}
       />
 
-      {!authReady ? (
-        <div className="min-h-[100dvh] bg-[#F8FAFC]" />
-      ) : !isAuthenticated ? (
-        <LoginView onContinueDemo={() => setDemoMode(true)} />
+      {showLogin && !user ? (
+        <LoginView onBackToHome={() => setShowLogin(false)} />
+      ) : !user ? (
+        /* Public Home View (Teacher-facing showcase, no login wall) */
+        <div className="min-h-[100dvh] bg-[#F8FAFC]">
+          <main className="mx-auto max-w-6xl px-3.5 sm:px-6 lg:px-8">
+            <HomeView
+              data={publicData}
+              isAuthenticated={false}
+              onNavigate={() => setShowLogin(true)}
+              onOpenLogin={() => setShowLogin(true)}
+            />
+          </main>
+        </div>
       ) : (
+        /* Authenticated Student Workspace */
         <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-[#F8FAFC]">
           <Sidebar
             activeTab={activeTab}
             onSelectTab={setActiveTab}
-            profile={data.profile}
-            userEmail={user?.email}
+            profile={userData.profile}
+            userEmail={user.email}
             onOpenProfileModal={() => setProfileModalOpen(true)}
             onExportJson={handleExportJson}
             onResetData={handleResetData}
@@ -152,35 +166,35 @@ export function App() {
                 >
                   {activeTab === 'home' && (
                     <HomeView
-                      data={data}
-                      syncStatus={syncStatus}
+                      data={userData}
+                      isAuthenticated
                       onNavigate={setActiveTab}
-                      onOpenProfileModal={() => setProfileModalOpen(true)}
+                      onOpenLogin={() => setShowLogin(false)}
                     />
                   )}
                   {activeTab === 'dashboard' && (
-                    <DashboardView data={data} onNavigate={setActiveTab} />
+                    <DashboardView data={userData} onNavigate={setActiveTab} />
                   )}
                   {activeTab === 'materi' && (
                     <MateriView
-                      items={data.materi}
-                      onChange={(materi) => updateStore((prev) => ({ ...prev, materi }))}
+                      items={userData.materi}
+                      onChange={(materi) => updateUserStore((prev) => ({ ...prev, materi }))}
                     />
                   )}
                   {activeTab === 'keuangan' && (
                     <KeuanganView
-                      items={data.keuangan}
-                      onChange={(keuangan) => updateStore((prev) => ({ ...prev, keuangan }))}
+                      items={userData.keuangan}
+                      onChange={(keuangan) => updateUserStore((prev) => ({ ...prev, keuangan }))}
                     />
                   )}
                   {activeTab === 'kegiatan' && (
                     <KegiatanView
-                      items={data.kegiatan}
-                      materiList={data.materi}
-                      onChange={(kegiatan) => updateStore((prev) => ({ ...prev, kegiatan }))}
+                      items={userData.kegiatan}
+                      materiList={userData.materi}
+                      onChange={(kegiatan) => updateUserStore((prev) => ({ ...prev, kegiatan }))}
                     />
                   )}
-                  {activeTab === 'laporan' && <LaporanPrintView data={data} />}
+                  {activeTab === 'laporan' && <LaporanPrintView data={userData} />}
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -189,8 +203,8 @@ export function App() {
           <AnimatePresence>
             {profileModalOpen && (
               <ProfileModal
-                profile={data.profile}
-                onSave={(profile) => updateStore((prev) => ({ ...prev, profile }))}
+                profile={userData.profile}
+                onSave={(profile) => updateUserStore((prev) => ({ ...prev, profile }))}
                 onClose={() => setProfileModalOpen(false)}
               />
             )}

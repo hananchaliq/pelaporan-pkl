@@ -13,7 +13,7 @@ export function AppLaunchSplash({ visible, sekolah, onComplete }: AppLaunchSplas
 
   useEffect(() => {
     if (!visible) return;
-    const duration = shouldReduce ? 420 : 1250;
+    const duration = shouldReduce ? 350 : 900;
     const timer = window.setTimeout(onComplete, duration);
     return () => window.clearTimeout(timer);
   }, [visible, shouldReduce, onComplete]);
@@ -37,16 +37,6 @@ export function AppLaunchSplash({ visible, sekolah, onComplete }: AppLaunchSplas
           }
           className="no-print fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#1E3A8A] px-6 text-white select-none"
         >
-          {/* Architectural ambient glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-blue-400/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-emerald-400/15 blur-3xl"
-          />
-
           <div className="relative z-10 flex flex-col items-center text-center">
             {/* Animated Fieldbook Emblem */}
             <motion.div

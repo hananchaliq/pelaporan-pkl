@@ -4,14 +4,14 @@ import {
   signInWithPopup,
   updateProfile,
 } from 'firebase/auth';
-import { AlertCircle, ArrowRight, Loader2, Lock, Mail, UserRound } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Loader2, Lock, Mail, UserRound } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface LoginViewProps {
-  onContinueDemo: () => void;
+  onBackToHome: () => void;
 }
 
 function mapFirebaseAuthError(code?: string): string {
@@ -37,7 +37,7 @@ function mapFirebaseAuthError(code?: string): string {
   }
 }
 
-export function LoginView({ onContinueDemo }: LoginViewProps) {
+export function LoginView({ onBackToHome }: LoginViewProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
@@ -285,32 +285,30 @@ export function LoginView({ onContinueDemo }: LoginViewProps) {
           ) : (
             <div className="space-y-4 text-center">
               <p className="text-sm text-slate-600">
-                Konfigurasi Firebase belum terhubung di environment ini. Anda tetap dapat masuk
-                menggunakan penyimpanan lokal perangkat.
+                Konfigurasi Firebase belum terhubung di environment ini.
               </p>
               <button
                 type="button"
-                onClick={onContinueDemo}
+                onClick={onBackToHome}
                 className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
               >
-                <span>Masuk (Mode Lokal)</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4" />
+                <span>Kembali ke Beranda</span>
               </button>
             </div>
           )}
         </div>
 
-        {isFirebaseConfigured && (
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={onContinueDemo}
-              className="text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors"
-            >
-              Lanjutkan tanpa akun (simpan di perangkat ini saja)
-            </button>
-          </div>
-        )}
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={onBackToHome}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Kembali ke Halaman Beranda</span>
+          </button>
+        </div>
       </motion.div>
     </div>
   );
