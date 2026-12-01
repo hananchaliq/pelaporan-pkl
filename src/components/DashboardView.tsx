@@ -10,12 +10,7 @@ import {
 import { motion } from 'motion/react';
 import type { PklStoreData, TabId } from '../types/pkl';
 import { formatRupiah, formatTanggalIndo, hitungDurasiJam } from '../utils/format';
-import {
-  AnimatedNumber,
-  AnimatedProgressBar,
-  EASE_OUT_EXPO,
-  SpotlightCard,
-} from './MotionPrimitives';
+import { AnimatedNumber, AnimatedProgressBar, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface DashboardViewProps {
   data: PklStoreData;
@@ -52,130 +47,123 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
   const materiMap = new Map(materi.map((m) => [m.id, m]));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header Banner */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-        className="rounded-xl border border-slate-200 bg-white p-6"
+        transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+        className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-6"
       >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
-            <p className="text-xs font-semibold text-[#1D4ED8]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              {profile.judulLaporan}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              {profile.namaSiswa} ({profile.nisn}) · {profile.kelasJurusan} ·{' '}
+              <span className="font-semibold text-slate-800">{profile.namaDudi}</span>
+            </p>
+            <p className="text-xs font-mono text-slate-500 tabular-nums">
               Periode {formatTanggalIndo(profile.periodeMulai)} –{' '}
               {formatTanggalIndo(profile.periodeSelesai)}
             </p>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              {profile.judulLaporan}
-            </h2>
-            <p className="text-sm text-slate-600">
-              {profile.namaSiswa} ({profile.nisn}) · {profile.kelasJurusan} ·{' '}
-              <span className="font-medium text-slate-800">{profile.namaDudi}</span>
-            </p>
           </div>
-          <div className="flex flex-wrap gap-2 shrink-0">
-            <motion.button
+          <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+            <button
               type="button"
-              whileTap={{ scale: 0.97 }}
               onClick={() => onNavigate('kegiatan')}
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              className="rounded-xl border border-[#E2E0D8] bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-[#FAF9F6] active:scale-[0.98] transition-all"
             >
               + Catat Kegiatan
-            </motion.button>
-            <motion.button
+            </button>
+            <button
               type="button"
-              whileTap={{ scale: 0.97 }}
               onClick={() => onNavigate('laporan')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
             >
               <FileText className="h-3.5 w-3.5" />
               Pratinjau &amp; Cetak Laporan
-            </motion.button>
+            </button>
           </div>
         </div>
       </motion.div>
 
-      {/* KPI Grid with Animated Counters & Spotlight */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <SpotlightCard delay={0.04} className="group rounded-xl border border-slate-200 bg-white p-5">
+      {/* Unified Hairline-Divided KPI Bar */}
+      <section className="rounded-2xl border border-[#E2E0D8] bg-white grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E0D8]">
+        <div className="p-5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Progres Program Materi</span>
-            <BookOpen className="h-4 w-4 text-[#1D4ED8]" />
+            <BookOpen className="h-4 w-4 text-[#1E3A8A]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="font-display text-2xl font-bold text-slate-900">
             <AnimatedNumber value={persenMateri} formatter={(v) => `${Math.round(v)}%`} />
           </p>
-          <p className="mt-1 mb-3 text-xs text-slate-600">
-            {totalJamTerpenuhi} / {totalTargetJam} jam · {materiSelesai} dari {materi.length} materi selesai
+          <p className="text-xs text-slate-600 tabular-nums">
+            {totalJamTerpenuhi}/{totalTargetJam} jam · {materiSelesai} dari {materi.length} selesai
           </p>
-          <AnimatedProgressBar percent={persenMateri} delay={0.12} />
-        </SpotlightCard>
+          <AnimatedProgressBar percent={persenMateri} delay={0.1} />
+        </div>
 
-        <SpotlightCard delay={0.08} className="group rounded-xl border border-slate-200 bg-white p-5">
+        <div className="p-5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Jurnal Kegiatan Harian</span>
-            <Clock className="h-4 w-4 text-slate-700" />
+            <Clock className="h-4 w-4 text-slate-600" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="font-display text-2xl font-bold text-slate-900">
             <AnimatedNumber value={kegiatan.length} formatter={(v) => `${Math.round(v)} Hari`} />
           </p>
-          <p className="mt-1 text-xs text-slate-600 tabular-nums">
-            Total {totalJamKegiatan} jam tercatat · {kegiatanTerparaf} sudah diparaf DUDI
+          <p className="text-xs text-slate-600 tabular-nums">
+            Total {totalJamKegiatan} jam · {kegiatanTerparaf} diparaf DUDI
           </p>
-        </SpotlightCard>
+        </div>
 
-        <SpotlightCard delay={0.12} className="group rounded-xl border border-slate-200 bg-white p-5">
+        <div className="p-5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Total Pemasukan</span>
             <ArrowUpRight className="h-4 w-4 text-[#047857]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#047857] font-mono">
+          <p className="font-mono text-xl sm:text-2xl font-bold text-[#047857] tabular-nums">
             <AnimatedNumber
               value={totalPemasukan}
               formatter={(v) => formatRupiah(Math.round(v))}
             />
           </p>
-          <p className="mt-1 text-xs text-slate-600">
-            Uang saku, kiriman &amp; insentif DUDI
-          </p>
-        </SpotlightCard>
+          <p className="text-xs text-slate-600">Uang saku &amp; insentif DUDI</p>
+        </div>
 
-        <SpotlightCard delay={0.16} className="group rounded-xl border border-slate-200 bg-white p-5">
+        <div className="p-5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Sisa Saldo Kas PKL</span>
-            <Wallet className="h-4 w-4 text-slate-700" />
+            <Wallet className="h-4 w-4 text-slate-600" />
           </div>
           <p
-            className={`mt-2 text-2xl font-bold font-mono ${
+            className={`font-mono text-xl sm:text-2xl font-bold tabular-nums ${
               saldoKas >= 0 ? 'text-slate-900' : 'text-[#B91C1C]'
             }`}
           >
             <AnimatedNumber value={saldoKas} formatter={(v) => formatRupiah(Math.round(v))} />
           </p>
-          <p className="mt-1 text-xs text-slate-600 inline-flex items-center gap-1">
+          <p className="text-xs text-slate-600 inline-flex items-center gap-1">
             <ArrowDownRight className="h-3.5 w-3.5 text-[#B91C1C]" />
-            Pengeluaran:{' '}
+            Keluar:{' '}
             <span className="font-mono tabular-nums">{formatRupiah(totalPengeluaran)}</span>
           </p>
-        </SpotlightCard>
-      </div>
+        </div>
+      </section>
 
       {/* Two-Column Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Program Materi Progress */}
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.16, ease: EASE_OUT_EXPO }}
-          className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5"
-        >
+        <section className="lg:col-span-5 rounded-2xl border border-[#E2E0D8] bg-white p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-slate-900">Capaian Materi Keahlian</h3>
+            <h3 className="font-display text-sm font-bold text-slate-900">
+              Capaian Materi Keahlian
+            </h3>
             <button
               type="button"
               onClick={() => onNavigate('materi')}
-              className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+              className="text-xs font-semibold text-[#1E3A8A] hover:underline"
             >
               Kelola Materi
             </button>
@@ -196,9 +184,9 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         m.status === 'Selesai'
-                          ? 'bg-emerald-50 text-emerald-700'
+                          ? 'bg-emerald-50 text-[#047857]'
                           : m.status === 'Berjalan'
-                            ? 'bg-blue-50 text-blue-700'
+                            ? 'bg-blue-50 text-[#1E3A8A]'
                             : 'bg-slate-100 text-slate-600'
                       }`}
                     >
@@ -209,8 +197,8 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
                     <div className="flex-1">
                       <AnimatedProgressBar
                         percent={pct}
-                        delay={0.2 + idx * 0.06}
-                        barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1D4ED8]'}
+                        delay={0.12 + idx * 0.04}
+                        barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
                       />
                     </div>
                     <span className="text-xs font-mono tabular-nums text-slate-600 shrink-0">
@@ -221,21 +209,18 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
               );
             })}
           </div>
-        </motion.section>
+        </section>
 
         {/* Latest Kegiatan */}
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.2, ease: EASE_OUT_EXPO }}
-          className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5"
-        >
+        <section className="lg:col-span-7 rounded-2xl border border-[#E2E0D8] bg-white p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-slate-900">Jurnal Kegiatan Terbaru</h3>
+            <h3 className="font-display text-sm font-bold text-slate-900">
+              Jurnal Kegiatan Terbaru
+            </h3>
             <button
               type="button"
               onClick={() => onNavigate('kegiatan')}
-              className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+              className="text-xs font-semibold text-[#1E3A8A] hover:underline"
             >
               Lihat Semua
             </button>
@@ -245,28 +230,22 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
               Belum ada catatan kegiatan harian.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
-              {latestKegiatan.map((k, idx) => {
+            <div className="divide-y divide-[#E2E0D8]">
+              {latestKegiatan.map((k) => {
                 const mat = materiMap.get(k.materiId);
                 return (
-                  <motion.div
-                    key={k.id}
-                    initial={{ opacity: 0, x: -6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.24, delay: 0.22 + idx * 0.04, ease: EASE_OUT_EXPO }}
-                    className="py-3 first:pt-0 last:pb-0"
-                  >
+                  <div key={k.id} className="py-3.5 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
-                        <span className="font-mono font-semibold text-slate-700">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span className="font-mono font-semibold text-slate-700 tabular-nums">
                           {formatTanggalIndo(k.tanggal)}
                         </span>
                         <span>·</span>
-                        <span className="font-mono">
+                        <span className="font-mono tabular-nums">
                           {k.jamMasuk}–{k.jamPulang}
                         </span>
                         {mat && (
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                          <span className="rounded bg-[#FAF9F6] border border-[#E2E0D8] px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
                             {mat.kode}
                           </span>
                         )}
@@ -280,13 +259,13 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
                         {k.parafDudi ? 'Diparaf DUDI' : 'Menunggu Paraf'}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-slate-800 line-clamp-2">{k.uraian}</p>
-                  </motion.div>
+                    <p className="mt-1.5 text-sm text-slate-800 line-clamp-2">{k.uraian}</p>
+                  </div>
                 );
               })}
             </div>
           )}
-        </motion.section>
+        </section>
       </div>
     </div>
   );

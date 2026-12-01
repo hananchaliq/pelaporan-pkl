@@ -90,25 +90,25 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Jurnal Kegiatan Harian PKL</h2>
+          <h2 className="font-display text-xl font-bold text-slate-900">
+            Jurnal Kegiatan Harian PKL
+          </h2>
           <p className="text-sm text-slate-600">
             Log aktivitas harian, jam kerja, hasil output, dan status paraf pembimbing DU/DI.
           </p>
         </div>
-        <motion.button
+        <button
           type="button"
-          whileHover={{ y: -1 }}
-          whileTap={{ scale: 0.97 }}
           onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all shrink-0"
         >
           <Plus className="h-4 w-4" />
           Tambah Jurnal
-        </motion.button>
+        </button>
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-xl border border-slate-200 bg-white p-3.5">
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-2xl border border-[#E2E0D8] bg-white p-3.5">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
@@ -116,14 +116,14 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
             placeholder="Cari uraian kegiatan, output, atau kode materi..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+            className="w-full rounded-xl border border-[#E2E0D8] pl-9 pr-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-slate-500 mr-1">
-            Total: <strong className="text-slate-800">{totalJam} jam</strong>
+        <div className="flex items-center justify-between sm:justify-end gap-2">
+          <span className="text-xs font-mono text-slate-500 shrink-0 tabular-nums">
+            Total: <strong className="text-slate-800">{totalJam}j</strong>
           </span>
-          <div className="inline-flex gap-1 rounded-lg bg-slate-100 p-1">
+          <div className="inline-flex gap-1 overflow-x-auto no-scrollbar rounded-xl bg-[#F5F4EF] p-1">
             {(['semua', 'sudah', 'belum'] as const).map((status) => {
               const active = filterParaf === status;
               return (
@@ -131,7 +131,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                   key={status}
                   type="button"
                   onClick={() => setFilterParaf(status)}
-                  className={`relative rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  className={`relative whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                     active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -139,15 +139,15 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                     <motion.div
                       layoutId="kegiatan-filter-pill"
                       transition={SPRING_SNAPPY}
-                      className="absolute inset-0 rounded-md bg-slate-900"
+                      className="absolute inset-0 rounded-lg bg-slate-900"
                     />
                   )}
                   <span className="relative z-10">
                     {status === 'semua'
                       ? 'Semua'
                       : status === 'sudah'
-                        ? 'Sudah Diparaf'
-                        : 'Menunggu Paraf'}
+                        ? 'Diparaf'
+                        : 'Menunggu'}
                   </span>
                 </button>
               );
@@ -159,7 +159,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
       {/* Jurnal Entries */}
       <div className="space-y-3">
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-[#E2E0D8] bg-white p-8 text-center text-sm text-slate-500">
             Belum ada catatan kegiatan yang sesuai.
           </div>
         ) : (
@@ -171,34 +171,33 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                 <motion.article
                   layout
                   key={item.id}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.24, delay: idx * 0.03, ease: EASE_OUT_EXPO }}
-                  className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.2, delay: idx * 0.02, ease: EASE_OUT_EXPO }}
+                  className="rounded-2xl border border-[#E2E0D8] bg-white p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-slate-900">
                         {formatHariTanggalIndo(item.tanggal)}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#F5F4EF] px-2 py-0.5 font-mono text-xs text-slate-700 tabular-nums">
                         <Clock className="h-3 w-3 text-slate-500" />
-                        {item.jamMasuk} – {item.jamPulang} ({durasi}j)
+                        {item.jamMasuk}–{item.jamPulang} ({durasi}j)
                       </span>
                       {mat && (
-                        <span className="rounded-md bg-blue-50 border border-blue-200/70 px-2 py-0.5 text-xs font-semibold text-[#1D4ED8]">
+                        <span className="rounded-md bg-blue-50 border border-blue-200/70 px-2 py-0.5 text-xs font-semibold text-[#1E3A8A]">
                           {mat.kode} · {mat.judul}
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <motion.button
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.94 }}
                         onClick={() => toggleParaf(item.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border transition-colors ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border active:scale-95 transition-all ${
                           item.parafDudi
                             ? 'bg-emerald-50 border-emerald-300 text-[#047857]'
                             : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
@@ -206,27 +205,26 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {item.parafDudi ? 'Diparaf DUDI' : 'Tandai Paraf'}
-                      </motion.button>
-                      <motion.button
+                      </button>
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.9 }}
                         onClick={() => handleDelete(item.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 active:scale-95 transition-all"
                         title="Hapus kegiatan"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </motion.button>
+                      </button>
                     </div>
                   </div>
 
                   <p className="text-sm text-slate-800 leading-relaxed">{item.uraian}</p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-                    <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 border-t border-[#E2E0D8]">
+                    <div>
                       <span className="font-semibold text-slate-700">Hasil / Output: </span>
                       <span className="text-slate-600">{item.hasilOutput}</span>
                     </div>
-                    <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2">
+                    <div>
                       <span className="font-semibold text-slate-700">Kendala: </span>
                       <span className="text-slate-600">{item.kendala}</span>
                     </div>

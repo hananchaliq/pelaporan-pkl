@@ -6,10 +6,8 @@ import { formatRupiah, formatTanggalIndo, uid } from '../utils/format';
 import {
   AnimatedNumber,
   AnimatedProgressBar,
-  EASE_OUT_EXPO,
   MotionModal,
   SPRING_SNAPPY,
-  SpotlightCard,
 } from './MotionPrimitives';
 
 interface KeuanganViewProps {
@@ -103,94 +101,85 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Laporan Keuangan PKL</h2>
+          <h2 className="font-display text-xl font-bold text-slate-900">Laporan Keuangan PKL</h2>
           <p className="text-sm text-slate-600">
-            Buku kas pemasukan (uang saku, insentif) dan pengeluaran harian dengan saldo berjalan.
+            Buku kas pemasukan dan pengeluaran harian dengan saldo berjalan.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <motion.button
+        <div className="grid grid-cols-2 sm:flex gap-2">
+          <button
             type="button"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.97 }}
             onClick={() => handleOpenAdd('pemasukan')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-[#047857] hover:bg-emerald-100 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 active:scale-[0.98] transition-all"
           >
             <Plus className="h-3.5 w-3.5" />
-            Catat Pemasukan
-          </motion.button>
-          <motion.button
+            Pemasukan
+          </button>
+          <button
             type="button"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.97 }}
             onClick={() => handleOpenAdd('pengeluaran')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
           >
             <Plus className="h-3.5 w-3.5" />
-            Catat Pengeluaran
-          </motion.button>
+            Pengeluaran
+          </button>
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <SpotlightCard delay={0.04} className="group rounded-xl border border-slate-200 bg-white p-5">
+      {/* Unified Summary Strip */}
+      <section className="rounded-2xl border border-[#E2E0D8] bg-white grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E0D8]">
+        <div className="p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Pemasukan (Debit)</span>
             <ArrowUpRight className="h-4 w-4 text-[#047857]" />
           </div>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#047857]">
+          <p className="mt-2 text-xl sm:text-2xl font-bold font-mono text-[#047857] tabular-nums">
             <AnimatedNumber value={totalPemasukan} formatter={(v) => formatRupiah(Math.round(v))} />
           </p>
-        </SpotlightCard>
-        <SpotlightCard delay={0.08} className="group rounded-xl border border-slate-200 bg-white p-5">
+        </div>
+        <div className="p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Pengeluaran (Kredit)</span>
             <ArrowDownRight className="h-4 w-4 text-[#B91C1C]" />
           </div>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#B91C1C]">
+          <p className="mt-2 text-xl sm:text-2xl font-bold font-mono text-[#B91C1C] tabular-nums">
             <AnimatedNumber
               value={totalPengeluaran}
               formatter={(v) => formatRupiah(Math.round(v))}
             />
           </p>
-        </SpotlightCard>
-        <SpotlightCard delay={0.12} className="group rounded-xl border border-slate-200 bg-white p-5">
+        </div>
+        <div className="p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Sisa Saldo Kas</span>
-            <Wallet className="h-4 w-4 text-slate-700" />
+            <Wallet className="h-4 w-4 text-slate-600" />
           </div>
           <p
-            className={`mt-2 text-2xl font-bold font-mono ${
+            className={`mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums ${
               sisaSaldo >= 0 ? 'text-slate-900' : 'text-[#B91C1C]'
             }`}
           >
             <AnimatedNumber value={sisaSaldo} formatter={(v) => formatRupiah(Math.round(v))} />
           </p>
-        </SpotlightCard>
-      </div>
+        </div>
+      </section>
 
       {/* Expense Breakdown */}
       {expenseByCategory.length > 0 && (
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, delay: 0.14, ease: EASE_OUT_EXPO }}
-          className="rounded-xl border border-slate-200 bg-white p-5"
-        >
-          <h3 className="text-sm font-bold text-slate-900 mb-3">
+        <section className="rounded-2xl border border-[#E2E0D8] bg-white p-5">
+          <h3 className="font-display text-sm font-bold text-slate-900 mb-3.5">
             Proporsi Pengeluaran per Kategori
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {expenseByCategory.map(([kat, total], idx) => {
               const pct =
                 totalPengeluaran > 0 ? Math.round((total / totalPengeluaran) * 100) : 0;
               return (
-                <div key={kat} className="rounded-lg border border-slate-200 p-3 space-y-1.5">
+                <div key={kat} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-700">{kat}</span>
                     <span className="font-mono text-slate-500 tabular-nums">{pct}%</span>
@@ -200,21 +189,21 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                   </p>
                   <AnimatedProgressBar
                     percent={pct}
-                    delay={0.16 + idx * 0.04}
+                    delay={0.08 + idx * 0.03}
                     barClassName="bg-slate-800"
                   />
                 </div>
               );
             })}
           </div>
-        </motion.section>
+        </section>
       )}
 
-      {/* Filter & Ledger Table */}
-      <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
-          <h3 className="text-sm font-bold text-slate-900">Buku Kas Transaksi</h3>
-          <div className="inline-flex gap-1 rounded-lg bg-slate-100 p-1">
+      {/* Filter & Ledger */}
+      <section className="rounded-2xl border border-[#E2E0D8] bg-white overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] px-4 sm:px-5 py-3.5">
+          <h3 className="font-display text-sm font-bold text-slate-900">Buku Kas Transaksi</h3>
+          <div className="inline-flex self-start sm:self-auto gap-1 rounded-xl bg-[#F5F4EF] p-1">
             {(['semua', 'pemasukan', 'pengeluaran'] as const).map((t) => {
               const active = filterTipe === t;
               return (
@@ -222,7 +211,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                   key={t}
                   type="button"
                   onClick={() => setFilterTipe(t)}
-                  className={`relative rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition-colors ${
+                  className={`relative rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
                     active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -230,7 +219,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                     <motion.div
                       layoutId="keuangan-filter-pill"
                       transition={SPRING_SNAPPY}
-                      className="absolute inset-0 rounded-md bg-slate-900"
+                      className="absolute inset-0 rounded-lg bg-slate-900"
                     />
                   )}
                   <span className="relative z-10">{t}</span>
@@ -240,9 +229,61 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card Ledger (Zero Horizontal Scroll) */}
+        <div className="md:hidden divide-y divide-[#E2E0D8]">
+          {displayedRows.length === 0 ? (
+            <div className="px-4 py-8 text-center text-sm text-slate-500">
+              Belum ada data transaksi.
+            </div>
+          ) : (
+            displayedRows.map((row) => (
+              <div key={row.id} className="px-4 py-3.5 space-y-1.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 leading-snug">
+                      {row.uraian}
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                      <span className="font-mono tabular-nums">
+                        {formatTanggalIndo(row.tanggal)}
+                      </span>
+                      <span>·</span>
+                      <span>{row.kategori}</span>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p
+                      className={`font-mono text-sm font-bold tabular-nums ${
+                        row.tipe === 'pemasukan' ? 'text-[#047857]' : 'text-[#B91C1C]'
+                      }`}
+                    >
+                      {row.tipe === 'pemasukan' ? '+' : '-'}
+                      {formatRupiah(row.nominal)}
+                    </p>
+                    <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      Saldo {formatRupiah(row.saldoBerjalan)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(row.id)}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-rose-600 active:bg-rose-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Hapus</span>
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Ledger Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold text-slate-600 border-b border-slate-200">
+            <thead className="bg-[#FAF9F6] text-xs font-semibold text-slate-600 border-b border-[#E2E0D8]">
               <tr>
                 <th className="px-4 py-3">Tanggal</th>
                 <th className="px-4 py-3">Uraian Transaksi</th>
@@ -253,7 +294,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                 <th className="px-4 py-3 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#E2E0D8]">
               {displayedRows.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
@@ -262,13 +303,13 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                 </tr>
               ) : (
                 displayedRows.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">
+                  <tr key={row.id} className="hover:bg-[#FAF9F6] transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap tabular-nums">
                       {formatTanggalIndo(row.tanggal)}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">{row.uraian}</td>
                     <td className="px-4 py-3">
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 whitespace-nowrap">
+                      <span className="rounded-md bg-[#F5F4EF] border border-[#E2E0D8] px-2 py-0.5 text-xs font-medium text-slate-700 whitespace-nowrap">
                         {row.kategori}
                       </span>
                     </td>
@@ -282,15 +323,14 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                       {formatRupiah(row.saldoBerjalan)}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <motion.button
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.9 }}
                         onClick={() => handleDelete(row.id)}
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                        className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 active:scale-95 transition-all"
                         title="Hapus transaksi"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </motion.button>
+                      </button>
                     </td>
                   </tr>
                 ))

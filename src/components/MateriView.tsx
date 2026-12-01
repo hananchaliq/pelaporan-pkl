@@ -90,25 +90,23 @@ export function MateriView({ items, onChange }: MateriViewProps) {
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Program Materi Keahlian</h2>
+          <h2 className="font-display text-xl font-bold text-slate-900">Program Materi Keahlian</h2>
           <p className="text-sm text-slate-600">
             Daftar kompetensi kejuruan, target jam praktik, serta kendala &amp; solusi di DU/DI.
           </p>
         </div>
-        <motion.button
+        <button
           type="button"
-          whileHover={{ y: -1 }}
-          whileTap={{ scale: 0.97 }}
           onClick={openAdd}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all shrink-0"
         >
           <Plus className="h-4 w-4" />
           Tambah Materi
-        </motion.button>
+        </button>
       </div>
 
-      {/* Segmented Filter Pills with layoutId */}
-      <div className="inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
+      {/* Segmented Filter Pills */}
+      <div className="inline-flex max-w-full overflow-x-auto no-scrollbar gap-1 rounded-xl border border-[#E2E0D8] bg-white p-1">
         {(['Semua', 'Belum Mulai', 'Berjalan', 'Selesai'] as const).map((status) => {
           const active = filterStatus === status;
           return (
@@ -116,7 +114,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
               key={status}
               type="button"
               onClick={() => setFilterStatus(status)}
-              className={`relative rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -136,7 +134,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
       {/* Materi List */}
       <div className="grid grid-cols-1 gap-4">
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-[#E2E0D8] bg-white p-8 text-center text-sm text-slate-500">
             Tidak ada materi untuk filter ini.
           </div>
         ) : (
@@ -150,58 +148,58 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                 <motion.article
                   layout
                   key={item.id}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.24, delay: idx * 0.03, ease: EASE_OUT_EXPO }}
-                  className="rounded-xl border border-slate-200 bg-white p-5 space-y-4"
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.2, delay: idx * 0.02, ease: EASE_OUT_EXPO }}
+                  className="rounded-2xl border border-[#E2E0D8] bg-white p-4 sm:p-5 space-y-4"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                    <div className="space-y-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
+                        <span className="rounded bg-[#F5F4EF] border border-[#E2E0D8] px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
                           {item.kode}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             item.status === 'Selesai'
-                              ? 'bg-emerald-50 text-emerald-700'
+                              ? 'bg-emerald-50 text-[#047857]'
                               : item.status === 'Berjalan'
-                                ? 'bg-blue-50 text-blue-700'
+                                ? 'bg-blue-50 text-[#1E3A8A]'
                                 : 'bg-slate-100 text-slate-600'
                           }`}
                         >
                           {item.status}
                         </span>
                       </div>
-                      <h3 className="text-base font-bold text-slate-900">{item.judul}</h3>
+                      <h3 className="font-display text-base font-bold text-slate-900">
+                        {item.judul}
+                      </h3>
                       <p className="text-sm text-slate-600">{item.kompetensiDasar}</p>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <motion.button
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.92 }}
                         onClick={() => openEdit(item)}
-                        className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        className="rounded-lg border border-[#E2E0D8] p-2 text-slate-600 hover:bg-[#FAF9F6] hover:text-slate-900 active:scale-95 transition-all"
                         title="Edit materi"
                       >
                         <Edit3 className="h-4 w-4" />
-                      </motion.button>
-                      <motion.button
+                      </button>
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.92 }}
                         onClick={() => handleDelete(item.id)}
-                        className="rounded-lg border border-slate-200 p-2 text-rose-600 hover:bg-rose-50"
+                        className="rounded-lg border border-[#E2E0D8] p-2 text-rose-600 hover:bg-rose-50 active:scale-95 transition-all"
                         title="Hapus materi"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </motion.button>
+                      </button>
                     </div>
                   </div>
 
-                  {/* Progress Bar & Quick Hours */}
-                  <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  {/* Progress Bar & Quick Hours (Hairline Separated, No Nested Box) */}
+                  <div className="border-t border-[#E2E0D8] pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex-1 space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-slate-600">Realisasi Jam Praktik</span>
@@ -211,48 +209,45 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                       </div>
                       <AnimatedProgressBar
                         percent={pct}
-                        trackClassName="bg-slate-200"
-                        barClassName={item.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1D4ED8]'}
+                        trackClassName="bg-[#E9E7E0]"
+                        barClassName={item.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
                       />
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <motion.button
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.94 }}
                         onClick={() => handleQuickJam(item.id, -4)}
-                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                        className="rounded-lg border border-[#E2E0D8] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-[#FAF9F6] active:scale-95 transition-all"
                       >
                         -4j
-                      </motion.button>
-                      <motion.button
+                      </button>
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.94 }}
                         onClick={() => handleQuickJam(item.id, 4)}
-                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                        className="rounded-lg border border-[#E2E0D8] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-[#FAF9F6] active:scale-95 transition-all"
                       >
                         +4j
-                      </motion.button>
-                      <motion.button
+                      </button>
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.94 }}
                         onClick={() => handleQuickJam(item.id, 8)}
-                        className="rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 active:scale-95 transition-all"
                       >
                         +8j
-                      </motion.button>
+                      </button>
                     </div>
                   </div>
 
-                  {/* Notes & Issues */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                    <div className="rounded-lg border border-slate-200 p-3">
-                      <p className="font-semibold text-slate-700 mb-1">Catatan Pelaksanaan</p>
+                  {/* Notes & Issues (Clean Divided Columns) */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs border-t border-[#E2E0D8] pt-3.5">
+                    <div>
+                      <p className="font-semibold text-slate-700 mb-0.5">Catatan Pelaksanaan</p>
                       <p className="text-slate-600 leading-relaxed">
                         {item.catatan || 'Belum ada catatan.'}
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 p-3">
-                      <p className="font-semibold text-slate-700 mb-1">Kendala &amp; Solusi</p>
+                    <div>
+                      <p className="font-semibold text-slate-700 mb-0.5">Kendala &amp; Solusi</p>
                       <p className="text-slate-600 leading-relaxed">
                         {item.kendalaSolusi || 'Belum ada kendala tercatat.'}
                       </p>
