@@ -1,4 +1,4 @@
-export type TabId = 'home' | 'dashboard' | 'materi' | 'keuangan' | 'kegiatan' | 'laporan';
+export type TabId = 'dashboard' | 'materi' | 'keuangan' | 'kegiatan' | 'laporan';
 
 export type MateriStatus = 'Belum Mulai' | 'Berjalan' | 'Selesai';
 

@@ -3,24 +3,21 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import {
+  ArrowDown,
   ArrowRight,
   BookOpen,
   Building2,
   Calendar,
   CheckCircle2,
-  ClipboardList,
   Clock,
   FileText,
   GraduationCap,
-  LayoutDashboard,
   LogIn,
-  Printer,
   ShieldCheck,
   UserRound,
-  Wallet,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import type { PklStoreData, TabId } from '../types/pkl';
+import type { PklStoreData } from '../types/pkl';
 import {
   formatHariTanggalIndo,
   formatRupiah,
@@ -34,8 +31,6 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface HomeViewProps {
   data: PklStoreData;
-  isAuthenticated: boolean;
-  onNavigate: (tab: TabId) => void;
   onOpenLogin: () => void;
 }
 
@@ -53,53 +48,9 @@ function computePeriodProgress(startStr: string, endStr: string) {
   return { totalDays, elapsedDays, percent };
 }
 
-function MiniRadialGauge({
-  percent,
-  color,
-  label,
-  sublabel,
-}: {
-  percent: number;
-  color: string;
-  label: string;
-  sublabel: string;
-}) {
-  const r = 24;
-  const c = 2 * Math.PI * r;
-  const offset = c - (Math.max(0, Math.min(100, percent)) / 100) * c;
-  return (
-    <div className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-[0_6px_20px_-8px_rgba(6,78,59,0.08)] flex items-center gap-3.5">
-      <div className="relative h-14 w-14 shrink-0 flex items-center justify-center">
-        <svg className="h-14 w-14 -rotate-90" viewBox="0 0 60 60">
-          <circle cx="30" cy="30" r={r} fill="none" stroke="#ECFDF5" strokeWidth="5.5" />
-          <circle
-            cx="30"
-            cy="30"
-            r={r}
-            fill="none"
-            stroke={color}
-            strokeWidth="5.5"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={offset}
-            className="transition-[stroke-dashoffset] duration-700 ease-out"
-          />
-        </svg>
-        <span className="absolute font-display text-xs font-bold text-slate-900 tabular-nums">
-          {percent}%
-        </span>
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs font-bold text-slate-900 truncate">{label}</p>
-        <p className="text-[11px] text-slate-500 truncate">{sublabel}</p>
-      </div>
-    </div>
-  );
-}
-
-export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: HomeViewProps) {
+export function HomeView({ data, onOpenLogin }: HomeViewProps) {
   const { profile, materi, keuangan, kegiatan } = data;
-  const containerRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const totalTargetJam = materi.reduce((s, m) => s + m.targetJam, 0);
   const totalJamTerpenuhi = materi.reduce((s, m) => s + m.jamTerpenuhi, 0);
@@ -107,8 +58,6 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
     totalTargetJam > 0 ? Math.min(100, Math.round((totalJamTerpenuhi / totalTargetJam) * 100)) : 0;
 
   const materiSelesai = materi.filter((m) => m.status === 'Selesai').length;
-  const materiBerjalan = materi.filter((m) => m.status === 'Berjalan').length;
-
   const totalJamKegiatan = kegiatan.reduce(
     (s, k) => s + hitungDurasiJam(k.jamMasuk, k.jamPulang),
     0,
@@ -125,23 +74,16 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
     .reduce((s, k) => s + k.nominal, 0);
   const saldoKas = totalPemasukan - totalPengeluaran;
 
-  const expenseCategories = (() => {
-    const map = new Map<string, number>();
-    keuangan
-      .filter((k) => k.tipe === 'pengeluaran')
-      .forEach((k) => map.set(k.kategori, (map.get(k.kategori) ?? 0) + k.nominal));
-    return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
-  })();
-
   const materiMap = new Map(materi.map((m) => [m.id, m]));
   const recentKegiatan = [...kegiatan]
     .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
-    .slice(0, 3);
+    .slice(0, 4);
 
   const period = computePeriodProgress(profile.periodeMulai, profile.periodeSelesai);
   const sekolahLabel = profile.sekolah || 'Sekolah Kejuruan';
-  const dudiLabel = profile.namaDudi || 'Instansi / Tempat PKL belum diatur';
+  const dudiLabel = profile.namaDudi || 'Instansi / Tempat PKL';
 
+  // Lenis smooth scroll synced to GSAP ticker (skipped on reduced-motion)
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
@@ -153,18 +95,16 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
       anchors: true,
     });
 
-    const onLenisScroll = () => ScrollTrigger.update();
-    lenis.on('scroll', onLenisScroll);
+    const onScroll = () => ScrollTrigger.update();
+    lenis.on('scroll', onScroll);
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
+    const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
       gsap.ticker.remove(tick);
-      lenis.off('scroll', onLenisScroll);
+      lenis.off('scroll', onScroll);
       lenis.destroy();
     };
   }, []);
@@ -174,27 +114,41 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduceMotion) return;
 
-      gsap.from('.bento-hero', {
-        y: 18,
+      gsap.from('.web-hero-line', {
+        y: 26,
         opacity: 0,
-        duration: 0.65,
-        stagger: 0.07,
+        duration: 0.72,
+        stagger: 0.09,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
 
-      ScrollTrigger.batch('.bento-card', {
-        start: 'top 88%',
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
+        gsap.to('.web-hero-parallax', {
+          y: -28,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.web-hero-band',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.75,
+          },
+        });
+      });
+
+      ScrollTrigger.batch('.web-reveal', {
+        start: 'top 86%',
         once: true,
         onEnter: (batch) => {
           gsap.fromTo(
             batch,
-            { y: 20, opacity: 0 },
+            { y: 22, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.6,
-              stagger: 0.06,
+              duration: 0.65,
+              stagger: 0.08,
               ease: 'power3.out',
               clearProps: 'transform,opacity',
             },
@@ -202,249 +156,250 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
         },
       });
 
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1024px)', () => {
-        gsap.to('.bento-col-offset', {
-          y: -16,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.bento-grid',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.7,
-          },
-        });
-      });
-
       return () => mm.revert();
     },
-    { scope: containerRef },
+    { scope: rootRef },
   );
 
   return (
-    <div ref={containerRef} className="py-3 sm:py-7 pb-10">
-      {/* Elevated Pinterest-style Bento Showcase Frame */}
-      <div className="rounded-[24px] sm:rounded-[30px] border border-emerald-200/80 bg-white/90 backdrop-blur-md shadow-[0_24px_64px_-20px_rgba(6,78,59,0.14)] overflow-hidden">
-        {/* Top Bar inside Frame */}
-        {!isAuthenticated && (
-          <header className="flex h-16 items-center justify-between border-b border-emerald-100 px-5 sm:px-8">
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl shadow-xs">
-                <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-                  <rect width="64" height="64" rx="14" fill="#064E3B" />
-                  <rect x="11" y="11" width="42" height="42" rx="4" fill="#F8FAFC" />
-                  <path
-                    d="M11 15C11 12.7909 12.7909 11 15 11H19V53H15C12.7909 53 11 51.2091 11 49V15Z"
-                    fill="#059669"
-                  />
-                  <rect x="24" y="22" width="22" height="4" rx="2" fill="#064E3B" />
-                  <rect x="24" y="31" width="22" height="3.5" rx="1.75" fill="#94A3B8" />
-                  <rect x="24" y="39" width="15" height="3.5" rx="1.75" fill="#94A3B8" />
-                  <path d="M41 11H48V23L44.5 19.5L41 23V11Z" fill="#34D399" />
-                </svg>
-              </div>
-              <div>
-                <p className="font-display text-sm font-bold text-slate-900 leading-tight">
-                  Buku Saku PKL
-                </p>
-                <p className="text-[11px] font-medium text-emerald-800">{sekolahLabel}</p>
-              </div>
+    <div ref={rootRef} className="min-h-[100dvh] flex flex-col">
+      {/* Full-Bleed Sticky Website Navbar */}
+      <header className="sticky top-0 z-30 w-full border-b border-emerald-950/10 bg-[#F2FBF7]/85 backdrop-blur-md pt-safe">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <a href="#" className="flex items-center gap-3">
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl">
+              <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+                <rect width="64" height="64" rx="14" fill="#064E3B" />
+                <rect x="11" y="11" width="42" height="42" rx="4" fill="#F8FAFC" />
+                <path
+                  d="M11 15C11 12.7909 12.7909 11 15 11H19V53H15C12.7909 53 11 51.2091 11 49V15Z"
+                  fill="#059669"
+                />
+                <rect x="24" y="22" width="22" height="4" rx="2" fill="#064E3B" />
+                <rect x="24" y="31" width="22" height="3.5" rx="1.75" fill="#94A3B8" />
+                <rect x="24" y="39" width="15" height="3.5" rx="1.75" fill="#94A3B8" />
+                <path d="M41 11H48V23L44.5 19.5L41 23V11Z" fill="#34D399" />
+              </svg>
             </div>
+            <div>
+              <p className="font-display text-base font-bold text-slate-900 leading-tight">
+                Buku Saku PKL
+              </p>
+              <p className="text-[11px] font-medium text-emerald-900/75">{sekolahLabel}</p>
+            </div>
+          </a>
 
-            <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-              <a href="#progres-bento" className="hover:text-[#064E3B] transition-colors">
-                Progres Siswa
-              </a>
-              <a href="#panduan-pkl" className="hover:text-[#064E3B] transition-colors">
-                Panduan Penggunaan
-              </a>
-            </nav>
+          <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-700">
+            <a href="#progres-siswa" className="hover:text-[#064E3B] transition-colors">
+              Progres Siswa
+            </a>
+            <a href="#kompetensi" className="hover:text-[#064E3B] transition-colors">
+              Kompetensi &amp; Jurnal
+            </a>
+            <a href="#panduan" className="hover:text-[#064E3B] transition-colors">
+              Panduan
+            </a>
+          </nav>
 
+          <button
+            type="button"
+            onClick={onOpenLogin}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#064E3B] px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
+          >
+            <LogIn className="h-3.5 w-3.5" />
+            <span>Masuk Siswa</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Band 1: Full-Bleed Editorial Hero */}
+      <section className="web-hero-band mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-20 sm:pb-20">
+        <div className="max-w-4xl space-y-6">
+          <p className="web-hero-line inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#059669] uppercase">
+            <GraduationCap className="h-4 w-4" />
+            <span>{sekolahLabel} · Laporan &amp; Pemantauan PKL</span>
+          </p>
+
+          <h1 className="web-hero-line font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-[-0.03em] text-slate-900 leading-[1.05]">
+            Dokumentasi Praktik Kerja Lapangan yang Terbuka &amp; Terukur.
+          </h1>
+
+          <p className="web-hero-line text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+            Dirancang agar guru pembimbing dan pihak industri dapat memantau capaian materi,
+            kehadiran, dan jurnal harian{' '}
+            <strong className="text-slate-900">{profile.namaSiswa}</strong> di{' '}
+            <strong className="text-[#064E3B]">{dudiLabel}</strong> secara langsung tanpa login.
+          </p>
+
+          <div className="web-hero-line flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
             <button
               type="button"
               onClick={onOpenLogin}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#064E3B] px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#064E3B] px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
             >
-              <LogIn className="h-3.5 w-3.5" />
-              <span>Masuk Siswa</span>
+              <LogIn className="h-4 w-4" />
+              <span>Masuk ke Workspace Siswa</span>
             </button>
-          </header>
-        )}
+            <a
+              href="#progres-siswa"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-emerald-900/20 bg-white/80 px-6 py-3 text-sm font-semibold text-[#064E3B] hover:bg-white active:scale-[0.98] transition-all"
+            >
+              <span>Lihat Progres Siswa</span>
+              <ArrowDown className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
 
-        <div className="p-4 sm:p-8 space-y-8 sm:space-y-10">
-          {/* Row 1: Asymmetric Bento Hero + 3 Floating Highlight Cards */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-6 space-y-4">
-              <div className="bento-hero inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-[#064E3B]">
-                <GraduationCap className="h-3.5 w-3.5 text-[#059669]" />
-                <span>{sekolahLabel} · Pemantauan PKL</span>
-              </div>
+        {/* Full-Width Architectural Stat Band (Zero Cards, Pure Typography + Hairlines) */}
+        <div className="web-hero-parallax mt-12 sm:mt-16 border-y border-emerald-950/15 py-6 sm:py-8 grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-8">
+          <div>
+            <p className="text-xs font-medium text-slate-600">Capaian Program Materi</p>
+            <p className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[#064E3B]">
+              <AnimatedNumber value={persenMateri} formatter={(v) => `${Math.round(v)}%`} />
+            </p>
+            <p className="mt-0.5 text-xs text-slate-600 tabular-nums">
+              {totalJamTerpenuhi} / {totalTargetJam} jam terpenuhi
+            </p>
+          </div>
 
-              <h1 className="bento-hero font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-slate-900 leading-[1.08]">
-                Halo, Pembimbing! Ini Progres PKL Terkini
-              </h1>
+          <div>
+            <p className="text-xs font-medium text-slate-600">Jurnal Kegiatan</p>
+            <p className="mt-1 font-display text-3xl sm:text-4xl font-bold text-slate-900">
+              <AnimatedNumber value={kegiatan.length} formatter={(v) => `${Math.round(v)} Hari`} />
+            </p>
+            <p className="mt-0.5 text-xs text-[#059669] font-medium tabular-nums">
+              {totalJamKegiatan} jam kerja tercatat
+            </p>
+          </div>
 
-              <p className="bento-hero text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-lg">
-                Pantau capaian kompetensi, jurnal kegiatan harian, dan rekapitulasi kas{' '}
-                <strong className="text-slate-900">{profile.namaSiswa}</strong> di{' '}
-                <strong className="text-[#064E3B]">{dudiLabel}</strong> tanpa perlu login.
-              </p>
+          <div>
+            <p className="text-xs font-medium text-slate-600">Verifikasi Paraf DU/DI</p>
+            <p className="mt-1 font-display text-3xl sm:text-4xl font-bold text-slate-900">
+              <AnimatedNumber value={persenParaf} formatter={(v) => `${Math.round(v)}%`} />
+            </p>
+            <p className="mt-0.5 text-xs text-slate-600 tabular-nums">
+              {kegiatanTerparaf} dari {kegiatan.length} jurnal sah
+            </p>
+          </div>
 
-              <div className="bento-hero flex flex-col sm:flex-row gap-2.5 pt-1">
-                {isAuthenticated ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('dashboard')}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
-                    >
-                      <LayoutDashboard className="h-4 w-4" />
-                      <span>Buka Dashboard Saya</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('kegiatan')}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-5 py-2.5 text-sm font-semibold text-[#064E3B] hover:bg-emerald-100 active:scale-[0.98] transition-all"
-                    >
-                      <ClipboardList className="h-4 w-4" />
-                      <span>Catat Jurnal</span>
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={onOpenLogin}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
-                    >
-                      <LogIn className="h-4 w-4" />
-                      <span>Masuk sebagai Siswa</span>
-                    </button>
-                    <a
-                      href="#progres-bento"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-5 py-2.5 text-sm font-semibold text-[#064E3B] hover:bg-emerald-100 active:scale-[0.98] transition-all"
-                    >
-                      <span>Lihat Rincian Progres</span>
-                    </a>
-                  </>
-                )}
-              </div>
-            </div>
+          <div>
+            <p className="text-xs font-medium text-slate-600">Progres Waktu PKL</p>
+            <p className="mt-1 font-display text-3xl sm:text-4xl font-bold text-slate-900 tabular-nums">
+              {period.totalDays > 0 ? `${period.percent}%` : `${materiSelesai}/${materi.length}`}
+            </p>
+            <p className="mt-0.5 text-xs text-slate-600 tabular-nums">
+              {period.totalDays > 0
+                ? `Hari ke-${period.elapsedDays} dari ${period.totalDays}`
+                : 'Modul selesai'}
+            </p>
+          </div>
+        </div>
+      </section>
 
-            {/* 3 Elevated Feature/Metric Cards (matching reference top-right trio) */}
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="bento-hero rounded-2xl border border-emerald-100 bg-[#F2FBF7] p-4 space-y-2.5 shadow-[0_10px_28px_-12px_rgba(6,78,59,0.12)]">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#064E3B] text-white">
-                  <BookOpen className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="font-display text-2xl font-bold text-slate-900">
-                    <AnimatedNumber value={persenMateri} formatter={(v) => `${Math.round(v)}%`} />
-                  </p>
-                  <p className="text-xs font-semibold text-slate-800">Capaian Materi</p>
-                  <p className="text-[11px] text-slate-500 tabular-nums">
-                    {totalJamTerpenuhi}/{totalTargetJam} jam praktik
-                  </p>
-                </div>
-              </div>
-
-              <div className="bento-hero rounded-2xl border border-emerald-100 bg-white p-4 space-y-2.5 shadow-[0_10px_28px_-12px_rgba(6,78,59,0.12)]">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-[#064E3B]">
-                  <CheckCircle2 className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="font-display text-2xl font-bold text-slate-900">
-                    <AnimatedNumber
-                      value={kegiatan.length}
-                      formatter={(v) => `${Math.round(v)} Hari`}
-                    />
-                  </p>
-                  <p className="text-xs font-semibold text-slate-800">Jurnal Harian</p>
-                  <p className="text-[11px] text-[#059669] font-medium tabular-nums">
-                    {kegiatanTerparaf} diparaf DU/DI
-                  </p>
-                </div>
-              </div>
-
-              <div className="bento-hero rounded-2xl border border-emerald-100 bg-white p-4 space-y-2.5 shadow-[0_10px_28px_-12px_rgba(6,78,59,0.12)]">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-[#064E3B]">
-                  <Calendar className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="font-display text-2xl font-bold text-slate-900">
-                    {period.totalDays > 0 ? `${period.percent}%` : `${materi.length}`}
-                  </p>
-                  <p className="text-xs font-semibold text-slate-800">
-                    {period.totalDays > 0 ? 'Durasi PKL' : 'Modul Aktif'}
-                  </p>
-                  <p className="text-[11px] text-slate-500 tabular-nums">
-                    {period.totalDays > 0
-                      ? `Hari ${period.elapsedDays}/${period.totalDays}`
-                      : `${materiSelesai} selesai`}
-                  </p>
-                </div>
+      {/* Band 2: Full-Width White Editorial Surface for Teacher Inspection */}
+      <section
+        id="progres-siswa"
+        className="w-full border-y border-emerald-950/10 bg-white/95 py-12 sm:py-16 scroll-mt-16"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Student & Industry Editorial Summary Strip */}
+          <div className="web-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-slate-200 pb-8">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#059669]">Profil Peserta PKL</p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                {profile.namaSiswa}
+                {profile.nisn ? (
+                  <span className="ml-2 text-base font-normal text-slate-500 tabular-nums">
+                    ({profile.nisn})
+                  </span>
+                ) : null}
+              </h2>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs sm:text-sm text-slate-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <UserRound className="h-4 w-4 text-[#059669]" />
+                  {profile.kelasJurusan || 'Program Keahlian'}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Building2 className="h-4 w-4 text-[#059669]" />
+                  {dudiLabel}
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Calendar className="h-4 w-4 text-[#059669]" />
+                  {formatTanggalIndo(profile.periodeMulai)} –{' '}
+                  {formatTanggalIndo(profile.periodeSelesai)}
+                </span>
               </div>
             </div>
-          </section>
 
-          {/* Row 2: 3-Column Bento Workspace Grid */}
-          <section
-            id="progres-bento"
-            className="bento-grid grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-20 items-start"
-          >
-            {/* Column 1 (4 cols): Program Materi Keahlian */}
-            <div className="bento-card lg:col-span-4 rounded-2xl border border-emerald-100 bg-[#F8FDFB] p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-bold text-slate-900">
-                  Program Materi
-                </h2>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#064E3B] tabular-nums">
-                  {materiSelesai}/{materi.length} Selesai
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs text-slate-600 shrink-0">
+              {profile.pembimbingSekolah && (
+                <div>
+                  <span className="text-slate-400 block">Pembimbing Sekolah</span>
+                  <span className="font-semibold text-slate-900">{profile.pembimbingSekolah}</span>
+                </div>
+              )}
+              {profile.pembimbingDudi && (
+                <div>
+                  <span className="text-slate-400 block">Pembimbing DU/DI</span>
+                  <span className="font-semibold text-slate-900">{profile.pembimbingDudi}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 2-Column Ruled Editorial Content (No Nested Cards) */}
+          <div id="kompetensi" className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 scroll-mt-20">
+            {/* Left 7 Cols: Program Materi Progress List */}
+            <div className="web-reveal lg:col-span-7 space-y-5">
+              <div className="flex items-baseline justify-between border-b border-slate-200 pb-3">
+                <h3 className="font-display text-xl font-bold text-slate-900">
+                  Capaian Program Materi
+                </h3>
+                <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                  {materiSelesai} dari {materi.length} selesai
                 </span>
               </div>
 
               {materi.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-emerald-200 bg-white p-6 text-center text-xs text-slate-500">
-                  Belum ada modul materi yang diisi.
-                </div>
+                <p className="py-6 text-sm text-slate-500">
+                  Belum ada modul materi yang ditambahkan oleh siswa.
+                </p>
               ) : (
-                <div className="space-y-3">
+                <div className="divide-y divide-slate-200">
                   {materi.map((m, idx) => {
                     const pct =
                       m.targetJam > 0
                         ? Math.min(100, Math.round((m.jamTerpenuhi / m.targetJam) * 100))
                         : 0;
                     return (
-                      <div
-                        key={m.id}
-                        className="rounded-xl border border-emerald-100 bg-white p-3.5 space-y-2 shadow-[0_4px_14px_-8px_rgba(6,78,59,0.08)]"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <span className="text-[10px] font-bold tracking-wide text-[#059669]">
+                      <div key={m.id} className="py-5 first:pt-1 space-y-2.5">
+                        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5">
+                          <div>
+                            <span className="text-xs font-bold text-[#059669] mr-2">
                               {m.kode}
                             </span>
-                            <p className="text-xs font-bold text-slate-900 leading-snug">
+                            <span className="text-sm sm:text-base font-bold text-slate-900">
                               {m.judul}
-                            </p>
+                            </span>
                           </div>
-                          <span className="shrink-0 text-[11px] font-semibold text-slate-600 tabular-nums">
-                            {pct}%
+                          <span className="text-xs font-semibold text-slate-700 tabular-nums shrink-0">
+                            {m.jamTerpenuhi}/{m.targetJam} jam ({pct}%)
                           </span>
                         </div>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          {m.kompetensiDasar}
+                        </p>
                         <AnimatedProgressBar
                           percent={pct}
                           delay={0.04 * idx}
-                          trackClassName="bg-emerald-50"
+                          trackClassName="bg-emerald-100"
                           barClassName={m.status === 'Selesai' ? 'bg-[#064E3B]' : 'bg-[#10B981]'}
                         />
-                        <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
-                          <span>
-                            {m.jamTerpenuhi}/{m.targetJam} jam
-                          </span>
-                          <span>{m.status}</span>
-                        </div>
+                        {m.kendalaSolusi && (
+                          <p className="text-xs text-slate-500 pt-0.5">
+                            <strong className="text-slate-700">Evaluasi:</strong> {m.kendalaSolusi}
+                          </p>
+                        )}
                       </div>
                     );
                   })}
@@ -452,171 +407,65 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
               )}
             </div>
 
-            {/* Column 2 (4 cols, subtle parallax offset on desktop): Jurnal Harian + Highlight CTA Card */}
-            <div className="bento-col-offset lg:col-span-4 space-y-5">
-              <div className="bento-card rounded-2xl border border-emerald-100 bg-white p-5 space-y-4 shadow-[0_10px_30px_-14px_rgba(6,78,59,0.1)]">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display text-base font-bold text-slate-900">
-                    Jurnal Terkini
-                  </h2>
-                  <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
-                    {totalJamKegiatan} jam kerja
+            {/* Right 5 Cols: Timeline Jurnal & Rekap Kas */}
+            <div className="web-reveal lg:col-span-5 space-y-8">
+              <div className="space-y-4">
+                <div className="flex items-baseline justify-between border-b border-slate-200 pb-3">
+                  <h3 className="font-display text-xl font-bold text-slate-900">
+                    Aktivitas Jurnal Terkini
+                  </h3>
+                  <span className="text-xs font-semibold text-[#059669] tabular-nums">
+                    {kegiatanTerparaf} diparaf
                   </span>
                 </div>
 
                 {recentKegiatan.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-emerald-200 bg-[#F8FDFB] p-6 text-center text-xs text-slate-500">
-                    Belum ada catatan kegiatan harian.
-                  </div>
+                  <p className="py-4 text-sm text-slate-500">
+                    Belum ada catatan aktivitas harian.
+                  </p>
                 ) : (
-                  <div className="space-y-3">
+                  <ol className="relative border-l border-emerald-200 ml-2 space-y-6 pl-5">
                     {recentKegiatan.map((item) => {
                       const mat = materiMap.get(item.materiId);
                       const durasi = hitungDurasiJam(item.jamMasuk, item.jamPulang);
                       return (
-                        <div
-                          key={item.id}
-                          className="rounded-xl border border-slate-100 bg-[#F8FDFB] p-3.5 space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-[11px]">
-                            <span className="font-bold text-slate-800">
+                        <li key={item.id} className="relative space-y-1">
+                          <span
+                            className={`absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-white ${
+                              item.parafDudi ? 'bg-[#059669]' : 'bg-amber-500'
+                            }`}
+                          />
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="font-bold text-slate-900">
                               {formatHariTanggalIndo(item.tanggal)}
                             </span>
-                            <span
-                              className={`rounded-full px-2 py-0.5 font-semibold ${
-                                item.parafDudi
-                                  ? 'bg-emerald-100 text-[#064E3B]'
-                                  : 'bg-amber-100 text-amber-800'
-                              }`}
-                            >
-                              {item.parafDudi ? 'Diparaf' : 'Menunggu'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-700 line-clamp-2 leading-relaxed">
-                            {item.uraian}
-                          </p>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-500 tabular-nums">
-                            <span className="inline-flex items-center gap-1">
+                            <span className="inline-flex items-center gap-1 text-slate-500 tabular-nums">
                               <Clock className="h-3 w-3" />
                               {item.jamMasuk}–{item.jamPulang} ({durasi}j)
                             </span>
-                            {mat && (
-                              <span className="font-semibold text-[#059669]">· {mat.kode}</span>
-                            )}
                           </div>
-                        </div>
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            {item.uraian}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                            {mat && (
+                              <span className="font-semibold text-[#064E3B]">{mat.kode}</span>
+                            )}
+                            <span>·</span>
+                            <span className={item.parafDudi ? 'text-[#059669] font-semibold' : ''}>
+                              {item.parafDudi ? 'Diparaf DU/DI' : 'Menunggu Paraf'}
+                            </span>
+                          </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ol>
                 )}
               </div>
 
-              {/* Solid Forest Emerald Feature CTA Card (inspired by reference solid accent card) */}
-              <div className="bento-card rounded-2xl bg-[#064E3B] p-6 text-white space-y-4 shadow-[0_16px_36px_-12px_rgba(6,78,59,0.45)]">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-                    <Printer className="h-5 w-5 text-emerald-300" />
-                  </span>
-                  <span className="rounded-full bg-emerald-500/25 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                    1 Akun = 1 Data
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <h3 className="font-display text-lg font-bold">
-                    {isAuthenticated ? 'Siap Cetak Laporan A4' : 'Kelola Jurnal & Laporan'}
-                  </h3>
-                  <p className="text-xs text-emerald-100/90 leading-relaxed">
-                    {isAuthenticated
-                      ? 'Seluruh catatan materi, kas, dan jurnal Anda otomatis tersusun dalam format A4 siap cetak.'
-                      : 'Masuk dengan akun Google atau email untuk mengisi jurnal harian dan mencetak laporan A4.'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => (isAuthenticated ? onNavigate('laporan') : onOpenLogin())}
-                  className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#064E3B] hover:bg-emerald-50 active:scale-[0.98] transition-all"
-                >
-                  <span>{isAuthenticated ? 'Buka Pratinjau A4' : 'Masuk Sekarang'}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Column 3 (4 cols): Identity, 2 Radial Gauges, & Kas Summary */}
-            <div className="bento-card lg:col-span-4 space-y-4">
-              {/* Student & Supervisors Identity Card */}
-              <div className="rounded-2xl border border-emerald-100 bg-white p-5 space-y-3 shadow-[0_10px_30px_-14px_rgba(6,78,59,0.1)]">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-0.5 min-w-0">
-                    <p className="text-[11px] font-semibold text-[#059669]">Peserta PKL</p>
-                    <h2 className="font-display text-lg font-bold text-slate-900 truncate">
-                      {profile.namaSiswa}
-                    </h2>
-                    <p className="text-xs text-slate-600 truncate">
-                      {profile.kelasJurusan || 'Program Keahlian'}
-                    </p>
-                  </div>
-                  {profile.nisn && (
-                    <span className="rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-[#064E3B] tabular-nums">
-                      {profile.nisn}
-                    </span>
-                  )}
-                </div>
-
-                <div className="border-t border-emerald-100 pt-3 space-y-1.5 text-xs text-slate-600">
-                  <p className="flex items-center gap-2">
-                    <Building2 className="h-3.5 w-3.5 text-[#059669] shrink-0" />
-                    <span className="font-semibold text-slate-800 truncate">{dudiLabel}</span>
-                  </p>
-                  <p className="flex items-center gap-2 tabular-nums">
-                    <Calendar className="h-3.5 w-3.5 text-[#059669] shrink-0" />
-                    <span>
-                      {formatTanggalIndo(profile.periodeMulai)} –{' '}
-                      {formatTanggalIndo(profile.periodeSelesai)}
-                    </span>
-                  </p>
-                  {profile.pembimbingSekolah && (
-                    <p className="flex items-center gap-2">
-                      <UserRound className="h-3.5 w-3.5 text-[#059669] shrink-0" />
-                      <span className="truncate">Guru: {profile.pembimbingSekolah}</span>
-                    </p>
-                  )}
-                  {profile.pembimbingDudi && (
-                    <p className="flex items-center gap-2">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#059669] shrink-0" />
-                      <span className="truncate">DU/DI: {profile.pembimbingDudi}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* 2 Side-by-Side Radial Gauges (matching reference 90% & 65% gauges) */}
-              <div className="grid grid-cols-2 gap-3">
-                <MiniRadialGauge
-                  percent={persenMateri}
-                  color="#059669"
-                  label="Materi"
-                  sublabel={`${materiBerjalan + materiSelesai} aktif`}
-                />
-                <MiniRadialGauge
-                  percent={persenParaf}
-                  color="#064E3B"
-                  label="Paraf"
-                  sublabel={`${kegiatanTerparaf}/${kegiatan.length} sah`}
-                />
-              </div>
-
-              {/* Compact Kas PKL Card */}
-              <div className="rounded-2xl border border-emerald-100 bg-[#F8FDFB] p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 inline-flex items-center gap-1.5">
-                    <Wallet className="h-4 w-4 text-[#059669]" />
-                    Rekap Kas PKL
-                  </span>
-                  <span className="text-[11px] text-slate-500 tabular-nums">
-                    Masuk {formatRupiah(totalPemasukan)}
-                  </span>
-                </div>
+              {/* Minimal Ledger Summary */}
+              <div className="border-t border-slate-200 pt-6 space-y-2">
+                <p className="text-xs font-semibold text-slate-500">Rekapitulasi Kas PKL</p>
                 <p
                   className={`font-display text-2xl font-bold tabular-nums ${
                     saldoKas >= 0 ? 'text-slate-900' : 'text-[#B91C1C]'
@@ -624,52 +473,91 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                 >
                   {formatRupiah(saldoKas)}
                 </p>
-                {expenseCategories.length > 0 && (
-                  <div className="border-t border-emerald-100 pt-2.5 space-y-2">
-                    {expenseCategories.map(([kat, total]) => {
-                      const pct =
-                        totalPengeluaran > 0 ? Math.round((total / totalPengeluaran) * 100) : 0;
-                      return (
-                        <div key={kat} className="space-y-1">
-                          <div className="flex justify-between text-[11px] text-slate-600 tabular-nums">
-                            <span className="truncate">{kat}</span>
-                            <span className="font-semibold text-slate-800">
-                              {formatRupiah(total)}
-                            </span>
-                          </div>
-                          <AnimatedProgressBar
-                            percent={pct}
-                            trackClassName="bg-emerald-100"
-                            barClassName="bg-[#059669]"
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                <p className="text-xs text-slate-600 tabular-nums">
+                  Pemasukan {formatRupiah(totalPemasukan)} · Pengeluaran{' '}
+                  {formatRupiah(totalPengeluaran)}
+                </p>
               </div>
             </div>
-          </section>
-
-          {/* Row 3: Usage Guide Module */}
-          <div id="panduan-pkl" className="bento-card scroll-mt-20">
-            <UsageGuideSection />
           </div>
-
-          {/* Footer inside Frame */}
-          <footer className="border-t border-emerald-100 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
-            <div className="flex items-center gap-2">
-              <FileText className="h-3.5 w-3.5 text-[#059669]" />
-              <span>
-                Buku Saku PKL Digital · {sekolahLabel}
-              </span>
-            </div>
-            <span>
-              {dudiLabel} · {new Date().getFullYear()}
-            </span>
-          </footer>
         </div>
-      </div>
+      </section>
+
+      {/* Band 3: Usage Guide & Value Pillars */}
+      <section id="panduan" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12 scroll-mt-16">
+        <div className="web-reveal">
+          <UsageGuideSection />
+        </div>
+
+        <div className="web-reveal grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-emerald-950/10 pt-10">
+          <div className="space-y-2">
+            <CheckCircle2 className="h-5 w-5 text-[#059669]" />
+            <h3 className="font-display text-lg font-bold text-slate-900">
+              Terbuka untuk Pembimbing
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Guru sekolah dan pembimbing lapangan dapat memantau perkembangan jam praktik tanpa
+              harus membuat akun.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <ShieldCheck className="h-5 w-5 text-[#064E3B]" />
+            <h3 className="font-display text-lg font-bold text-slate-900">
+              1 Akun = 1 Ruang Data
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Setiap siswa mengelola jurnal, materi, dan keuangan di ruang Firestore pribadinya
+              masing-masing secara aman.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <FileText className="h-5 w-5 text-slate-800" />
+            <h3 className="font-display text-lg font-bold text-slate-900">
+              Siap Cetak Format A4
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Rekapitulasi laporan otomatis tersusun menjadi dokumen A4 resmi lengkap dengan kolom
+              pengesahan.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Band 4: Full-Bleed Emerald CTA Band */}
+      <section className="w-full bg-[#064E3B] text-white py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold">
+              Siap mencatat kegiatan PKL hari ini?
+            </h2>
+            <p className="text-sm text-emerald-100/90">
+              Masuk dengan akun Google atau email untuk mengelola program materi, jurnal harian,
+              kas PKL, dan mencetak laporan A4 Anda.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenLogin}
+            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#064E3B] hover:bg-emerald-50 active:scale-[0.98] transition-all"
+          >
+            <span>Masuk Siswa</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </section>
+
+      {/* Website Footer */}
+      <footer className="w-full border-t border-emerald-950/10 bg-[#F2FBF7] py-6">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-3.5 w-3.5 text-[#064E3B]" />
+            <span>Buku Saku PKL Digital · {sekolahLabel}</span>
+          </div>
+          <span>
+            {dudiLabel} · {new Date().getFullYear()}
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

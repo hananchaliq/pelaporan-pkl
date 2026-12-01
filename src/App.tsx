@@ -31,7 +31,7 @@ export function App() {
   const [publicData, setPublicData] = useState<PklStoreData>(DEFAULT_PKL_DATA);
   const [userData, setUserData] = useState<PklStoreData>(() => createEmptyPklData());
 
-  const [activeTab, setActiveTab] = useState<TabId>('home');
+  const [activeTab, setActiveTab] = useState<TabId>('dashboard');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
 
@@ -50,6 +50,7 @@ export function App() {
       setUser(nextUser);
       if (nextUser) {
         setShowLogin(false);
+        setActiveTab('dashboard');
         setUserData(loadLocalPklData(nextUser.uid));
         try {
           const initial = await ensureUserPklDocument(nextUser);
@@ -58,8 +59,6 @@ export function App() {
         } catch {
           // Keep cached local data if offline
         }
-      } else {
-        setActiveTab('home');
       }
     });
     return () => unsub();
@@ -114,36 +113,26 @@ export function App() {
     if (auth && user) {
       await signOut(auth);
     }
-    setActiveTab('home');
   };
 
-  const activeHomeData = user ? userData : publicData;
+  const activeSplashSchool = user ? userData.profile.sekolah : publicData.profile.sekolah;
 
   return (
     <MotionConfig reducedMotion="user">
       <AmbientBackdrop />
       <AppLaunchSplash
         visible={showSplash}
-        sekolah={activeHomeData.profile.sekolah}
+        sekolah={activeSplashSchool}
         onComplete={() => setShowSplash(false)}
       />
 
       {showLogin && !user ? (
         <LoginView onBackToHome={() => setShowLogin(false)} />
       ) : !user ? (
-        /* Public Home View (Teacher-facing showcase, no login wall) */
-        <div className="min-h-[100dvh]">
-          <main className="mx-auto max-w-6xl px-3.5 sm:px-6 lg:px-8">
-            <HomeView
-              data={publicData}
-              isAuthenticated={false}
-              onNavigate={() => setShowLogin(true)}
-              onOpenLogin={() => setShowLogin(true)}
-            />
-          </main>
-        </div>
+        /* Public Home Website (Full-bleed, only shown when not logged in) */
+        <HomeView data={publicData} onOpenLogin={() => setShowLogin(true)} />
       ) : (
-        /* Authenticated Student Workspace */
+        /* Authenticated Student Workspace (Starts at Dashboard) */
         <div className="min-h-[100dvh] flex flex-col lg:flex-row">
           <Sidebar
             activeTab={activeTab}
@@ -166,14 +155,6 @@ export function App() {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
                 >
-                  {activeTab === 'home' && (
-                    <HomeView
-                      data={userData}
-                      isAuthenticated
-                      onNavigate={setActiveTab}
-                      onOpenLogin={() => setShowLogin(false)}
-                    />
-                  )}
                   {activeTab === 'dashboard' && (
                     <DashboardView data={userData} onNavigate={setActiveTab} />
                   )}
