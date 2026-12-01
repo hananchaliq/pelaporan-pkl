@@ -3,8 +3,11 @@ import {
   BookOpen,
   Building2,
   Calendar,
+  CheckCircle2,
   ClipboardList,
+  Cloud,
   FileText,
+  HardDrive,
   LayoutDashboard,
   UserRound,
   Wallet,
@@ -12,21 +15,23 @@ import {
 import { motion } from 'motion/react';
 import type { PklStoreData, TabId } from '../types/pkl';
 import { formatHariTanggalIndo, formatRupiah, formatTanggalIndo } from '../utils/format';
-import { AnimatedNumber, EASE_OUT_EXPO } from './MotionPrimitives';
+import { AnimatedNumber, AnimatedProgressBar, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface HomeViewProps {
   data: PklStoreData;
+  syncStatus: 'cloud' | 'saving' | 'local';
   onNavigate: (tab: TabId) => void;
   onOpenProfileModal: () => void;
 }
 
-export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps) {
+export function HomeView({ data, syncStatus, onNavigate, onOpenProfileModal }: HomeViewProps) {
   const { profile, materi, keuangan, kegiatan } = data;
 
   const totalTargetJam = materi.reduce((s, m) => s + m.targetJam, 0);
   const totalJamTerpenuhi = materi.reduce((s, m) => s + m.jamTerpenuhi, 0);
   const persenMateri =
     totalTargetJam > 0 ? Math.min(100, Math.round((totalJamTerpenuhi / totalTargetJam) * 100)) : 0;
+  const materiSelesai = materi.filter((m) => m.status === 'Selesai').length;
 
   const totalPemasukan = keuangan
     .filter((k) => k.tipe === 'pemasukan')
@@ -80,7 +85,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {/* Editorial Header & Primary Actions */}
+      {/* Personalized Progress Header */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -89,11 +94,35 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
       >
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
           <div className="space-y-3 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                  syncStatus === 'local'
+                    ? 'border-[#E2E8F0] bg-[#F8FAFC] text-slate-600'
+                    : 'border-emerald-200 bg-emerald-50 text-[#047857]'
+                }`}
+              >
+                {syncStatus === 'local' ? (
+                  <>
+                    <HardDrive className="h-3 w-3" />
+                    <span>Penyimpanan Lokal</span>
+                  </>
+                ) : (
+                  <>
+                    <Cloud className="h-3 w-3" />
+                    <span>
+                      {syncStatus === 'saving' ? 'Menyinkronkan...' : 'Tersinkron ke Firebase'}
+                    </span>
+                  </>
+                )}
+              </span>
+            </div>
+
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-slate-900 leading-[1.15]">
-              Buku Saku &amp; Pelaporan Praktik Kerja Lapangan
+              Progres PKL — {profile.namaSiswa}
             </h1>
             <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-              Catatan resmi capaian materi keahlian, jurnal aktivitas harian, dan buku kas PKL di{' '}
+              Pantau capaian kompetensi keahlian, jurnal harian, dan saldo kas selama praktik di{' '}
               <span className="font-semibold text-slate-900">{profile.namaDudi}</span>.
             </p>
 
@@ -101,7 +130,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-600">
               <span className="inline-flex items-center gap-1.5">
                 <UserRound className="h-3.5 w-3.5 text-slate-400" />
-                <span className="font-medium text-slate-800">{profile.namaSiswa}</span>
+                <span className="font-medium text-slate-800">{profile.kelasJurusan}</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Building2 className="h-3.5 w-3.5 text-slate-400" />
@@ -121,7 +150,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
             <button
               type="button"
               onClick={() => onNavigate('kegiatan')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
             >
               <ClipboardList className="h-4 w-4" />
               <span>Catat Kegiatan Hari Ini</span>
@@ -129,15 +158,15 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-[#F8FAFC] active:scale-[0.98] transition-all"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-[#F8FAFC] active:scale-[0.98] transition-all"
             >
               <LayoutDashboard className="h-4 w-4 text-slate-600" />
-              <span>Ringkasan</span>
+              <span>Buka Dashboard</span>
             </button>
           </div>
         </div>
 
-        {/* Unified Hairline-Divided Telemetry Strip (Zero Nested Boxes) */}
+        {/* Overall Progress Strip */}
         <div className="mt-6 pt-5 border-t border-[#E2E8F0] grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-6">
           <div>
             <p className="text-xs font-medium text-slate-500">Capaian Materi</p>
@@ -145,7 +174,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
               <AnimatedNumber value={persenMateri} formatter={(v) => `${Math.round(v)}%`} />
             </p>
             <p className="text-[11px] text-slate-500 font-mono tabular-nums">
-              {totalJamTerpenuhi}/{totalTargetJam} jam
+              {totalJamTerpenuhi}/{totalTargetJam} jam · {materiSelesai}/{materi.length} selesai
             </p>
           </div>
 
@@ -154,7 +183,8 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
             <p className="mt-1 font-display text-xl sm:text-2xl font-bold text-slate-900">
               <AnimatedNumber value={kegiatan.length} formatter={(v) => `${Math.round(v)} Hari`} />
             </p>
-            <p className="text-[11px] text-[#047857] font-medium tabular-nums">
+            <p className="text-[11px] text-[#047857] font-medium tabular-nums inline-flex items-center gap-1">
+              <CheckCircle2 className="h-3 w-3" />
               {kegiatanTerparaf} diparaf DUDI
             </p>
           </div>
@@ -175,7 +205,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
             <div>
               <p className="text-xs font-medium text-slate-500">Identitas Peserta</p>
               <p className="mt-1 text-sm font-semibold text-slate-900 truncate">
-                {profile.kelasJurusan}
+                {profile.nisn || 'Belum diisi'}
               </p>
             </div>
             <button
@@ -188,6 +218,61 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
           </div>
         </div>
       </motion.section>
+
+      {/* Competency Progress Breakdown */}
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
+          <h2 className="font-display text-sm font-bold text-slate-900">
+            Progres Program Materi Keahlian
+          </h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('materi')}
+            className="text-xs font-semibold text-[#1E3A8A] hover:underline"
+          >
+            Update jam
+          </button>
+        </div>
+        <div className="divide-y divide-[#E2E8F0]">
+          {materi.map((m, idx) => {
+            const pct =
+              m.targetJam > 0 ? Math.min(100, Math.round((m.jamTerpenuhi / m.targetJam) * 100)) : 0;
+            return (
+              <div key={m.id} className="px-5 py-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-mono font-semibold text-slate-500 mr-2">
+                      {m.kode}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-900">{m.judul}</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span className="font-mono text-xs text-slate-600 tabular-nums">
+                      {m.jamTerpenuhi}/{m.targetJam}j
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        m.status === 'Selesai'
+                          ? 'bg-emerald-50 text-[#047857]'
+                          : m.status === 'Berjalan'
+                            ? 'bg-blue-50 text-[#1E3A8A]'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {pct}%
+                    </span>
+                  </div>
+                </div>
+                <AnimatedProgressBar
+                  percent={pct}
+                  delay={0.08 + idx * 0.03}
+                  barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Module Directory & Recent Journal Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

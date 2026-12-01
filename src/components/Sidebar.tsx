@@ -5,6 +5,7 @@ import {
   FileText,
   Home,
   LayoutDashboard,
+  LogOut,
   Printer,
   RotateCcw,
   Settings2,
@@ -24,9 +25,11 @@ interface SidebarProps {
   activeTab: TabId;
   onSelectTab: (tab: TabId) => void;
   profile: PklProfile;
+  userEmail?: string | null;
   onOpenProfileModal: () => void;
   onExportJson: () => void;
   onResetData: () => void;
+  onSignOut: () => void;
 }
 
 const NAV_ITEMS: {
@@ -67,9 +70,11 @@ export function Sidebar({
   activeTab,
   onSelectTab,
   profile,
+  userEmail,
   onOpenProfileModal,
   onExportJson,
   onResetData,
+  onSignOut,
 }: SidebarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showIosGuide, setShowIosGuide] = useState(false);
@@ -131,6 +136,16 @@ export function Sidebar({
       >
         <RotateCcw className="h-3.5 w-3.5 text-rose-600" />
         <span>Reset ke Data Contoh</span>
+      </button>
+      <button
+        type="button"
+        onClick={closeThen(onSignOut)}
+        className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 active:scale-[0.98] transition-all"
+      >
+        <span className="inline-flex items-center gap-2 truncate">
+          <LogOut className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+          <span className="truncate">{userEmail ? `Keluar (${userEmail})` : 'Keluar'}</span>
+        </span>
       </button>
     </div>
   );

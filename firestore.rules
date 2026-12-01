@@ -1,0 +1,126 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (must match authenticated Firebase Auth UID)
+    // Fields:
+    //   - profile: map (required) - Student & DUDI PKL profile metadata:
+    //       - namaSiswa: string (required, max 200 chars)
+    //       - nisn: string (required, max 50 chars)
+    //       - kelasJurusan: string (required, max 200 chars)
+    //       - sekolah: string (required, max 200 chars)
+    //       - namaDudi: string (required, max 200 chars)
+    //       - alamatDudi: string (required, max 500 chars)
+    //       - pembimbingDudi: string (required, max 200 chars)
+    //       - pembimbingSekolah: string (required, max 200 chars)
+    //       - periodeMulai: string (required, max 50 chars)
+    //       - periodeSelesai: string (required, max 50 chars)
+    //       - judulLaporan: string (required, max 500 chars)
+    //   - materi: list (required, max 100 items) - Competency/material progress items
+    //   - keuangan: list (required, max 500 items) - Financial income/expense records
+    //   - kegiatan: list (required, max 500 items) - Daily PKL activity journal entries
+    //   - updatedAt: timestamp | number (optional, non-negative if number) - Last sync time
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidPklProfile(profile) {
+      let profileKeys = [
+        'namaSiswa',
+        'nisn',
+        'kelasJurusan',
+        'sekolah',
+        'namaDudi',
+        'alamatDudi',
+        'pembimbingDudi',
+        'pembimbingSekolah',
+        'periodeMulai',
+        'periodeSelesai',
+        'judulLaporan'
+      ];
+      return profile is map &&
+        profile.keys().hasOnly(profileKeys) &&
+        profile.keys().hasAll(profileKeys) &&
+        isBoundedString(profile.namaSiswa, 0, 200) &&
+        isBoundedString(profile.nisn, 0, 50) &&
+        isBoundedString(profile.kelasJurusan, 0, 200) &&
+        isBoundedString(profile.sekolah, 0, 200) &&
+        isBoundedString(profile.namaDudi, 0, 200) &&
+        isBoundedString(profile.alamatDudi, 0, 500) &&
+        isBoundedString(profile.pembimbingDudi, 0, 200) &&
+        isBoundedString(profile.pembimbingSekolah, 0, 200) &&
+        isBoundedString(profile.periodeMulai, 0, 50) &&
+        isBoundedString(profile.periodeSelesai, 0, 50) &&
+        isBoundedString(profile.judulLaporan, 0, 500);
+    }
+
+    function isValidUpdatedAt(data) {
+      return !('updatedAt' in data) ||
+        data.updatedAt is timestamp ||
+        (data.updatedAt is number && data.updatedAt >= 0);
+    }
+
+    function isValidPklStore(data) {
+      return hasOnlyAllowedFields(['profile', 'materi', 'keuangan', 'kegiatan', 'updatedAt']) &&
+        hasRequiredFields(['profile', 'materi', 'keuangan', 'kegiatan']) &&
+        isValidPklProfile(data.profile) &&
+        isValidList(data.materi, 100) &&
+        isValidList(data.keuangan, 500) &&
+        isValidList(data.kegiatan, 500) &&
+        isValidUpdatedAt(data);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidPklStore(request.resource.data);
+      allow update: if isOwner(userId) && isValidPklStore(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny all other paths and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
