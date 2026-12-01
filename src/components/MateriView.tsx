@@ -106,7 +106,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
       </div>
 
       {/* Segmented Filter Pills */}
-      <div className="inline-flex max-w-full overflow-x-auto no-scrollbar gap-1 rounded-xl border border-[#E2E0D8] bg-white p-1">
+      <div className="inline-flex max-w-full overflow-x-auto no-scrollbar gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1">
         {(['Semua', 'Belum Mulai', 'Berjalan', 'Selesai'] as const).map((status) => {
           const active = filterStatus === status;
           return (
@@ -134,7 +134,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
       {/* Materi List */}
       <div className="grid grid-cols-1 gap-4">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-[#E2E0D8] bg-white p-8 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center text-sm text-slate-500">
             Tidak ada materi untuk filter ini.
           </div>
         ) : (
@@ -152,12 +152,12 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.2, delay: idx * 0.02, ease: EASE_OUT_EXPO }}
-                  className="rounded-2xl border border-[#E2E0D8] bg-white p-4 sm:p-5 space-y-4"
+                  className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded bg-[#F5F4EF] border border-[#E2E0D8] px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
+                        <span className="rounded bg-[#F1F5F9] border border-[#E2E8F0] px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
                           {item.kode}
                         </span>
                         <span
@@ -182,7 +182,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                       <button
                         type="button"
                         onClick={() => openEdit(item)}
-                        className="rounded-lg border border-[#E2E0D8] p-2 text-slate-600 hover:bg-[#FAF9F6] hover:text-slate-900 active:scale-95 transition-all"
+                        className="rounded-lg border border-[#E2E8F0] p-2 text-slate-600 hover:bg-[#F8FAFC] hover:text-slate-900 active:scale-95 transition-all"
                         title="Edit materi"
                       >
                         <Edit3 className="h-4 w-4" />
@@ -190,7 +190,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id)}
-                        className="rounded-lg border border-[#E2E0D8] p-2 text-rose-600 hover:bg-rose-50 active:scale-95 transition-all"
+                        className="rounded-lg border border-[#E2E8F0] p-2 text-rose-600 hover:bg-rose-50 active:scale-95 transition-all"
                         title="Hapus materi"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -199,7 +199,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                   </div>
 
                   {/* Progress Bar & Quick Hours (Hairline Separated, No Nested Box) */}
-                  <div className="border-t border-[#E2E0D8] pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="border-t border-[#E2E8F0] pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex-1 space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-slate-600">Realisasi Jam Praktik</span>
@@ -209,7 +209,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                       </div>
                       <AnimatedProgressBar
                         percent={pct}
-                        trackClassName="bg-[#E9E7E0]"
+                        trackClassName="bg-[#E2E8F0]"
                         barClassName={item.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
                       />
                     </div>
@@ -217,14 +217,14 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                       <button
                         type="button"
                         onClick={() => handleQuickJam(item.id, -4)}
-                        className="rounded-lg border border-[#E2E0D8] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-[#FAF9F6] active:scale-95 transition-all"
+                        className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-[#F8FAFC] active:scale-95 transition-all"
                       >
                         -4j
                       </button>
                       <button
                         type="button"
                         onClick={() => handleQuickJam(item.id, 4)}
-                        className="rounded-lg border border-[#E2E0D8] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-[#FAF9F6] active:scale-95 transition-all"
+                        className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-[#F8FAFC] active:scale-95 transition-all"
                       >
                         +4j
                       </button>
@@ -239,7 +239,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                   </div>
 
                   {/* Notes & Issues (Clean Divided Columns) */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs border-t border-[#E2E0D8] pt-3.5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs border-t border-[#E2E8F0] pt-3.5">
                     <div>
                       <p className="font-semibold text-slate-700 mb-0.5">Catatan Pelaksanaan</p>
                       <p className="text-slate-600 leading-relaxed">

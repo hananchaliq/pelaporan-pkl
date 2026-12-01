@@ -53,7 +53,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
-        className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-6"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
       >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
@@ -73,7 +73,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('kegiatan')}
-              className="rounded-xl border border-[#E2E0D8] bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-[#FAF9F6] active:scale-[0.98] transition-all"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-[#F8FAFC] active:scale-[0.98] transition-all"
             >
               + Catat Kegiatan
             </button>
@@ -90,7 +90,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
       </motion.div>
 
       {/* Unified Hairline-Divided KPI Bar */}
-      <section className="rounded-2xl border border-[#E2E0D8] bg-white grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E0D8]">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
         <div className="p-5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Progres Program Materi</span>
@@ -155,7 +155,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
       {/* Two-Column Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Program Materi Progress */}
-        <section className="lg:col-span-5 rounded-2xl border border-[#E2E0D8] bg-white p-5">
+        <section className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-display text-sm font-bold text-slate-900">
               Capaian Materi Keahlian
@@ -212,7 +212,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
         </section>
 
         {/* Latest Kegiatan */}
-        <section className="lg:col-span-7 rounded-2xl border border-[#E2E0D8] bg-white p-5">
+        <section className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-display text-sm font-bold text-slate-900">
               Jurnal Kegiatan Terbaru
@@ -230,7 +230,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
               Belum ada catatan kegiatan harian.
             </p>
           ) : (
-            <div className="divide-y divide-[#E2E0D8]">
+            <div className="divide-y divide-[#E2E8F0]">
               {latestKegiatan.map((k) => {
                 const mat = materiMap.get(k.materiId);
                 return (
@@ -245,7 +245,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
                           {k.jamMasuk}–{k.jamPulang}
                         </span>
                         {mat && (
-                          <span className="rounded bg-[#FAF9F6] border border-[#E2E0D8] px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                          <span className="rounded bg-[#F8FAFC] border border-[#E2E8F0] px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
                             {mat.kode}
                           </span>
                         )}

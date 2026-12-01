@@ -108,7 +108,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-2xl border border-[#E2E0D8] bg-white p-3.5">
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-2xl border border-[#E2E8F0] bg-white p-3.5">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
@@ -116,14 +116,14 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
             placeholder="Cari uraian kegiatan, output, atau kode materi..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-[#E2E0D8] pl-9 pr-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
+            className="w-full rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
           />
         </div>
         <div className="flex items-center justify-between sm:justify-end gap-2">
           <span className="text-xs font-mono text-slate-500 shrink-0 tabular-nums">
             Total: <strong className="text-slate-800">{totalJam}j</strong>
           </span>
-          <div className="inline-flex gap-1 overflow-x-auto no-scrollbar rounded-xl bg-[#F5F4EF] p-1">
+          <div className="inline-flex gap-1 overflow-x-auto no-scrollbar rounded-xl bg-[#F1F5F9] p-1">
             {(['semua', 'sudah', 'belum'] as const).map((status) => {
               const active = filterParaf === status;
               return (
@@ -159,7 +159,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
       {/* Jurnal Entries */}
       <div className="space-y-3">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-[#E2E0D8] bg-white p-8 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center text-sm text-slate-500">
             Belum ada catatan kegiatan yang sesuai.
           </div>
         ) : (
@@ -175,14 +175,14 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.2, delay: idx * 0.02, ease: EASE_OUT_EXPO }}
-                  className="rounded-2xl border border-[#E2E0D8] bg-white p-4 sm:p-5 space-y-3"
+                  className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-slate-900">
                         {formatHariTanggalIndo(item.tanggal)}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[#F5F4EF] px-2 py-0.5 font-mono text-xs text-slate-700 tabular-nums">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#F1F5F9] px-2 py-0.5 font-mono text-xs text-slate-700 tabular-nums">
                         <Clock className="h-3 w-3 text-slate-500" />
                         {item.jamMasuk}–{item.jamPulang} ({durasi}j)
                       </span>
@@ -219,7 +219,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
 
                   <p className="text-sm text-slate-800 leading-relaxed">{item.uraian}</p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 border-t border-[#E2E0D8]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 border-t border-[#E2E8F0]">
                     <div>
                       <span className="font-semibold text-slate-700">Hasil / Output: </span>
                       <span className="text-slate-600">{item.hasilOutput}</span>

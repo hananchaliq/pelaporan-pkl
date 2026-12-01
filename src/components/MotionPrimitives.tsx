@@ -46,7 +46,7 @@ interface AnimatedProgressBarProps {
 export function AnimatedProgressBar({
   percent,
   barClassName = 'bg-[#1E3A8A]',
-  trackClassName = 'bg-[#E9E7E0]',
+  trackClassName = 'bg-[#E2E8F0]',
   delay = 0.06,
 }: AnimatedProgressBarProps) {
   const clamped = Math.max(0, Math.min(100, percent)) / 100;
@@ -93,7 +93,7 @@ export function MotionModal({
         exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
         transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full ${maxWidthClass} rounded-t-2xl sm:rounded-2xl border border-[#E2E0D8] bg-white shadow-xl max-h-[90dvh] flex flex-col pb-safe`}
+        className={`w-full ${maxWidthClass} rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] bg-white shadow-xl max-h-[90dvh] flex flex-col pb-safe`}
       >
         {children}
       </motion.div>

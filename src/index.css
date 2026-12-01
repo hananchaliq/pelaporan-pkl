@@ -1,9 +1,12 @@
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/instrument-sans";
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  /* No monospace: every figure uses the sans face with plain, undotted zeros. */
+  --font-mono: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -17,7 +20,9 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F5F4EF;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "zero" 0, "ss01" 0;
+    background-color: #F8FAFC;
     color: #0F172A;
     overscroll-behavior: none;
     caret-color: #1E3A8A;
@@ -30,6 +35,8 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.01em;
   }
 
   :focus-visible {
@@ -60,7 +67,7 @@
   }
 
   .tabular-nums {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }
 
@@ -81,6 +88,13 @@
   scrollbar-width: none;
 }
 
+/* A4 sheet: fixed paper width (210mm @ 96dpi), scaled down on small screens by JS. */
+.a4-sheet {
+  width: 794px;
+  box-sizing: border-box;
+  transform-origin: top left;
+}
+
 @media print {
   @page {
     size: A4 portrait;
@@ -98,15 +112,25 @@
     display: none !important;
   }
 
-  .print-only-container {
+  .a4-frame {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .a4-sheet {
+    width: 100% !important;
+    transform: none !important;
     box-shadow: none !important;
     border: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    max-width: 100% !important;
   }
 
   .print-break-inside-avoid {
     break-inside: avoid;
   }
 }
+
+button:not(:disabled), [role="button"] { cursor: pointer; }
+

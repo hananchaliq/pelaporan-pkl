@@ -1,5 +1,5 @@
 import { Printer } from 'lucide-react';
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PklStoreData } from '../types/pkl';
 import { formatRupiah, formatTanggalIndo } from '../utils/format';
 
@@ -9,6 +9,26 @@ interface LaporanPrintViewProps {
 
 export function LaporanPrintView({ data }: LaporanPrintViewProps) {
   const { profile, materi, keuangan, kegiatan } = data;
+
+  const frameRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [sheetHeight, setSheetHeight] = useState(0);
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    const sheet = sheetRef.current;
+    if (!frame || !sheet) return;
+    const measure = () => {
+      setScale(Math.min(1, frame.clientWidth / sheet.offsetWidth));
+      setSheetHeight(sheet.offsetHeight);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    observer.observe(sheet);
+    return () => observer.disconnect();
+  }, []);
 
   const materiMap = useMemo(() => new Map(materi.map((m) => [m.id, m])), [materi]);
 
@@ -49,21 +69,30 @@ export function LaporanPrintView({ data }: LaporanPrintViewProps) {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-colors shrink-0"
         >
           <Printer className="h-4 w-4" />
           Cetak / Simpan PDF
         </button>
       </div>
 
-      {/* Printable A4 Sheet */}
-      <div className="print-only-container mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm space-y-8 text-slate-900">
+      {/* Printable A4 Sheet: fixed paper width, scaled to fit the screen */}
+      <div
+        ref={frameRef}
+        className="a4-frame mx-auto w-full overflow-hidden"
+        style={{ height: sheetHeight * scale || undefined, maxWidth: 794 }}
+      >
+        <div
+          ref={sheetRef}
+          className="a4-sheet rounded-xl border border-[#E2E8F0] bg-white p-10 shadow-sm space-y-8 text-slate-900"
+          style={{ transform: `scale(${scale})` }}
+        >
         {/* Kop Laporan */}
         <header className="border-b-2 border-slate-900 pb-5 text-center space-y-1.5">
           <p className="text-xs font-bold tracking-wider uppercase text-slate-600">
             Laporan Praktik Kerja Lapangan (PKL) · {profile.sekolah}
           </p>
-          <h1 className="text-lg sm:text-xl font-bold leading-snug text-slate-900">
+          <h1 className="text-xl font-bold leading-snug text-slate-900">
             {profile.judulLaporan}
           </h1>
           <p className="text-xs text-slate-600">
@@ -73,7 +102,7 @@ export function LaporanPrintView({ data }: LaporanPrintViewProps) {
         </header>
 
         {/* Identitas */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs border border-slate-300 rounded-lg p-4">
+        <section className="grid grid-cols-2 gap-4 text-xs border border-slate-300 rounded-lg p-4">
           <div className="space-y-1.5">
             <div className="flex gap-2">
               <span className="w-32 text-slate-500 shrink-0">Nama Siswa</span>
@@ -285,6 +314,7 @@ export function LaporanPrintView({ data }: LaporanPrintViewProps) {
             <p className="font-semibold underline underline-offset-4">{profile.namaSiswa}</p>
           </div>
         </section>
+        </div>
       </div>
     </div>
   );

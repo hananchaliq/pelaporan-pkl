@@ -66,7 +66,7 @@ export function App() {
         onComplete={() => setShowSplash(false)}
       />
 
-      <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-[#F5F4EF]">
+      <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-[#F1F5F9]">
         <Sidebar
           activeTab={activeTab}
           onSelectTab={setActiveTab}

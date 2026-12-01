@@ -85,7 +85,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
-        className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-8"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-8"
       >
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
           <div className="space-y-3 max-w-2xl">
@@ -129,7 +129,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E2E0D8] bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-[#FAF9F6] active:scale-[0.98] transition-all"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-[#F8FAFC] active:scale-[0.98] transition-all"
             >
               <LayoutDashboard className="h-4 w-4 text-slate-600" />
               <span>Ringkasan</span>
@@ -138,7 +138,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
         </div>
 
         {/* Unified Hairline-Divided Telemetry Strip (Zero Nested Boxes) */}
-        <div className="mt-6 pt-5 border-t border-[#E2E0D8] grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-6">
+        <div className="mt-6 pt-5 border-t border-[#E2E8F0] grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-6">
           <div>
             <p className="text-xs font-medium text-slate-500">Capaian Materi</p>
             <p className="mt-1 font-display text-xl sm:text-2xl font-bold text-slate-900">
@@ -192,11 +192,11 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
       {/* Module Directory & Recent Journal Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Modules List */}
-        <section className="lg:col-span-7 rounded-2xl border border-[#E2E0D8] bg-white overflow-hidden">
-          <div className="border-b border-[#E2E0D8] px-5 py-3.5">
+        <section className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+          <div className="border-b border-[#E2E8F0] px-5 py-3.5">
             <h2 className="font-display text-sm font-bold text-slate-900">Modul Pelaporan</h2>
           </div>
-          <div className="divide-y divide-[#E2E0D8]">
+          <div className="divide-y divide-[#E2E8F0]">
             {modules.map((item) => {
               const Icon = item.icon;
               return (
@@ -204,10 +204,10 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className="group w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[#FAF9F6] active:bg-[#F5F4EF] transition-colors"
+                  className="group w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[#F8FAFC] active:bg-[#F1F5F9] transition-colors"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E0D8] bg-[#FAF9F6] text-[#1E3A8A]">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#1E3A8A]">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
@@ -230,8 +230,8 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
         </section>
 
         {/* Recent Journal Entries */}
-        <section className="lg:col-span-5 rounded-2xl border border-[#E2E0D8] bg-white overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between border-b border-[#E2E0D8] px-5 py-3.5">
+        <section className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
             <h2 className="font-display text-sm font-bold text-slate-900">Jurnal Terbaru</h2>
             <button
               type="button"
@@ -241,7 +241,7 @@ export function HomeView({ data, onNavigate, onOpenProfileModal }: HomeViewProps
               Lihat semua
             </button>
           </div>
-          <div className="divide-y divide-[#E2E0D8] flex-1">
+          <div className="divide-y divide-[#E2E8F0] flex-1">
             {recentKegiatan.length === 0 ? (
               <div className="px-5 py-8 text-center text-xs text-slate-500">
                 Belum ada catatan kegiatan. Mulai dengan mencatat aktivitas hari ini.

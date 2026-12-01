@@ -7,7 +7,7 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#F5F4EF",
+  "background_color": "#F1F5F9",
   "theme_color": "#1E3A8A",
   "lang": "id",
   "categories": ["education", "productivity"],

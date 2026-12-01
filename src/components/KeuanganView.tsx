@@ -131,7 +131,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
       </div>
 
       {/* Unified Summary Strip */}
-      <section className="rounded-2xl border border-[#E2E0D8] bg-white grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E0D8]">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
         <div className="p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Pemasukan (Debit)</span>
@@ -170,7 +170,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
 
       {/* Expense Breakdown */}
       {expenseByCategory.length > 0 && (
-        <section className="rounded-2xl border border-[#E2E0D8] bg-white p-5">
+        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
           <h3 className="font-display text-sm font-bold text-slate-900 mb-3.5">
             Proporsi Pengeluaran per Kategori
           </h3>
@@ -200,10 +200,10 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
       )}
 
       {/* Filter & Ledger */}
-      <section className="rounded-2xl border border-[#E2E0D8] bg-white overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] px-4 sm:px-5 py-3.5">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 sm:px-5 py-3.5">
           <h3 className="font-display text-sm font-bold text-slate-900">Buku Kas Transaksi</h3>
-          <div className="inline-flex self-start sm:self-auto gap-1 rounded-xl bg-[#F5F4EF] p-1">
+          <div className="inline-flex self-start sm:self-auto gap-1 rounded-xl bg-[#F1F5F9] p-1">
             {(['semua', 'pemasukan', 'pengeluaran'] as const).map((t) => {
               const active = filterTipe === t;
               return (
@@ -230,7 +230,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
         </div>
 
         {/* Mobile Card Ledger (Zero Horizontal Scroll) */}
-        <div className="md:hidden divide-y divide-[#E2E0D8]">
+        <div className="md:hidden divide-y divide-[#E2E8F0]">
           {displayedRows.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-slate-500">
               Belum ada data transaksi.
@@ -283,7 +283,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
         {/* Desktop Ledger Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#FAF9F6] text-xs font-semibold text-slate-600 border-b border-[#E2E0D8]">
+            <thead className="bg-[#F8FAFC] text-xs font-semibold text-slate-600 border-b border-[#E2E8F0]">
               <tr>
                 <th className="px-4 py-3">Tanggal</th>
                 <th className="px-4 py-3">Uraian Transaksi</th>
@@ -294,7 +294,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                 <th className="px-4 py-3 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E0D8]">
+            <tbody className="divide-y divide-[#E2E8F0]">
               {displayedRows.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
@@ -303,13 +303,13 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                 </tr>
               ) : (
                 displayedRows.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#FAF9F6] transition-colors">
+                  <tr key={row.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap tabular-nums">
                       {formatTanggalIndo(row.tanggal)}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">{row.uraian}</td>
                     <td className="px-4 py-3">
-                      <span className="rounded-md bg-[#F5F4EF] border border-[#E2E0D8] px-2 py-0.5 text-xs font-medium text-slate-700 whitespace-nowrap">
+                      <span className="rounded-md bg-[#F1F5F9] border border-[#E2E8F0] px-2 py-0.5 text-xs font-medium text-slate-700 whitespace-nowrap">
                         {row.kategori}
                       </span>
                     </td>
