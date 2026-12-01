@@ -45,7 +45,7 @@ interface AnimatedProgressBarProps {
 
 export function AnimatedProgressBar({
   percent,
-  barClassName = 'bg-[#1E3A8A]',
+  barClassName = 'bg-[#064E3B]',
   trackClassName = 'bg-[#E2E8F0]',
   delay = 0.06,
 }: AnimatedProgressBarProps) {

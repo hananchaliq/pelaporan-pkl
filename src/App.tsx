@@ -1,6 +1,7 @@
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { AppLaunchSplash } from './components/AppLaunchSplash';
 import { DashboardView } from './components/DashboardView';
 import { HomeView } from './components/HomeView';
@@ -120,6 +121,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <AmbientBackdrop />
       <AppLaunchSplash
         visible={showSplash}
         sekolah={activeHomeData.profile.sekolah}
@@ -130,7 +132,7 @@ export function App() {
         <LoginView onBackToHome={() => setShowLogin(false)} />
       ) : !user ? (
         /* Public Home View (Teacher-facing showcase, no login wall) */
-        <div className="min-h-[100dvh] bg-[#F8FAFC]">
+        <div className="min-h-[100dvh]">
           <main className="mx-auto max-w-6xl px-3.5 sm:px-6 lg:px-8">
             <HomeView
               data={publicData}
@@ -142,7 +144,7 @@ export function App() {
         </div>
       ) : (
         /* Authenticated Student Workspace */
-        <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-[#F8FAFC]">
+        <div className="min-h-[100dvh] flex flex-col lg:flex-row">
           <Sidebar
             activeTab={activeTab}
             onSelectTab={setActiveTab}

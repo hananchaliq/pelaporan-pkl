@@ -122,7 +122,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
           <button
             type="button"
             onClick={() => handleOpenAdd('pengeluaran')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
           >
             <Plus className="h-3.5 w-3.5" />
             Pengeluaran
@@ -394,7 +394,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                     required
                     value={tanggal}
                     onChange={(e) => setTanggal(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -404,7 +404,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                   <select
                     value={kategori}
                     onChange={(e) => setKategori(e.target.value as KategoriKeuangan)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#065F46] focus:outline-none"
                   >
                     {(tipe === 'pemasukan' ? KATEGORI_PEMASUKAN : KATEGORI_PENGELUARAN).map(
                       (kat) => (
@@ -427,7 +427,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                   placeholder="Contoh: Bensin motor & makan siang"
                   value={uraian}
                   onChange={(e) => setUraian(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
@@ -442,7 +442,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                   placeholder="50000"
                   value={nominal}
                   onChange={(e) => setNominal(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
@@ -456,7 +456,7 @@ export function KeuanganView({ items, onChange }: KeuanganViewProps) {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-lg bg-[#065F46] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
                 >
                   Simpan Transaksi
                 </button>

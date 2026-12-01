@@ -100,7 +100,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all shrink-0"
         >
           <Plus className="h-4 w-4" />
           Tambah Jurnal
@@ -116,7 +116,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
             placeholder="Cari uraian kegiatan, output, atau kode materi..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
+            className="w-full rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm focus:border-[#064E3B] focus:outline-none"
           />
         </div>
         <div className="flex items-center justify-between sm:justify-end gap-2">
@@ -187,7 +187,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                         {item.jamMasuk}–{item.jamPulang} ({durasi}j)
                       </span>
                       {mat && (
-                        <span className="rounded-md bg-blue-50 border border-blue-200/70 px-2 py-0.5 text-xs font-semibold text-[#1E3A8A]">
+                        <span className="rounded-md bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 text-xs font-semibold text-[#064E3B]">
                           {mat.kode} · {mat.judul}
                         </span>
                       )}
@@ -259,7 +259,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                     required
                     value={tanggal}
                     onChange={(e) => setTanggal(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -271,7 +271,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                     required
                     value={jamMasuk}
                     onChange={(e) => setJamMasuk(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -283,7 +283,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                     required
                     value={jamPulang}
                     onChange={(e) => setJamPulang(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
               </div>
@@ -295,7 +295,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                 <select
                   value={materiId}
                   onChange={(e) => setMateriId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#065F46] focus:outline-none"
                 >
                   {materiList.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -315,7 +315,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                   placeholder="Jelaskan tugas yang dikerjakan sesuai SOP industri..."
                   value={uraian}
                   onChange={(e) => setUraian(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
@@ -328,7 +328,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                   placeholder="Contoh: Halaman form input selesai dan teruji"
                   value={hasilOutput}
                   onChange={(e) => setHasilOutput(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
@@ -341,7 +341,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                   placeholder="Kosongkan jika tidak ada kendala"
                   value={kendala}
                   onChange={(e) => setKendala(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
@@ -350,7 +350,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                   type="checkbox"
                   checked={parafDudi}
                   onChange={(e) => setParafDudi(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-[#1D4ED8]"
+                  className="h-4 w-4 rounded border-slate-300 text-[#065F46]"
                 />
                 Sudah mendapat paraf pembimbing DU/DI
               </label>
@@ -365,7 +365,7 @@ export function KegiatanView({ items, materiList, onChange }: KegiatanViewProps)
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-lg bg-[#065F46] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
                 >
                   Simpan Jurnal
                 </button>

@@ -203,13 +203,13 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
             <div className="flex items-center gap-2.5">
               <div className="h-8 w-8 shrink-0 overflow-hidden rounded-lg">
                 <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-                  <rect width="64" height="64" rx="14" fill="#1E3A8A" />
+                  <rect width="64" height="64" rx="14" fill="#064E3B" />
                   <rect x="11" y="11" width="42" height="42" rx="4" fill="#F8FAFC" />
                   <path
                     d="M11 15C11 12.7909 12.7909 11 15 11H19V53H15C12.7909 53 11 51.2091 11 49V15Z"
-                    fill="#2563EB"
+                    fill="#059669"
                   />
-                  <rect x="24" y="22" width="22" height="4" rx="2" fill="#1E3A8A" />
+                  <rect x="24" y="22" width="22" height="4" rx="2" fill="#064E3B" />
                   <rect x="24" y="31" width="22" height="3.5" rx="1.75" fill="#94A3B8" />
                   <rect x="24" y="39" width="15" height="3.5" rx="1.75" fill="#94A3B8" />
                   <path d="M41 11H48V23L44.5 19.5L41 23V11Z" fill="#10B981" />
@@ -233,7 +233,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#1E3A8A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#064E3B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Masuk Siswa</span>
@@ -248,7 +248,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left: Editorial Copy & CTAs */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
+            <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#064E3B]">
               <GraduationCap className="h-3.5 w-3.5" />
               <span>{sekolahLabel} · Portal PKL Digital</span>
             </div>
@@ -268,7 +268,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                   <button
                     type="button"
                     onClick={() => onNavigate('dashboard')}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
                   >
                     <LayoutDashboard className="h-4 w-4" />
                     <span>Buka Dashboard Saya</span>
@@ -288,7 +288,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                   <button
                     type="button"
                     onClick={onOpenLogin}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
                   >
                     <LogIn className="h-4 w-4" />
                     <span>Masuk untuk Kelola PKL</span>
@@ -331,7 +331,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                       cy="50"
                       r={gaugeRadius}
                       fill="none"
-                      stroke="#1E3A8A"
+                      stroke="#064E3B"
                       strokeWidth="8"
                       strokeLinecap="round"
                       strokeDasharray={gaugeCirc}
@@ -406,7 +406,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                    <UserRound className="h-4 w-4 text-[#1E3A8A]" />
+                    <UserRound className="h-4 w-4 text-[#064E3B]" />
                     {profile.namaSiswa}
                   </span>
                   {profile.nisn && (
@@ -549,7 +549,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                             m.status === 'Selesai'
                               ? 'bg-emerald-50 text-[#047857]'
                               : m.status === 'Berjalan'
-                                ? 'bg-blue-50 text-[#1E3A8A]'
+                                ? 'bg-emerald-50 text-[#064E3B]'
                                 : 'bg-slate-100 text-slate-600'
                           }`}
                         >
@@ -560,7 +560,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                     <AnimatedProgressBar
                       percent={pct}
                       delay={0.04 * idx}
-                      barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
+                      barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#064E3B]'}
                     />
                     {(m.catatan || m.kendalaSolusi) && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] text-slate-600">
@@ -616,7 +616,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
                             {item.jamMasuk}–{item.jamPulang} ({durasi}j)
                           </span>
                           {mat && (
-                            <span className="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#1E3A8A]">
+                            <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#064E3B]">
                               {mat.kode}
                             </span>
                           )}
@@ -693,7 +693,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
 
         <div className="rounded-2xl border border-[#E2E8F0] bg-white grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E8F0]">
           <div className="p-5 sm:p-6 space-y-2">
-            <GraduationCap className="h-5 w-5 text-[#1E3A8A]" />
+            <GraduationCap className="h-5 w-5 text-[#064E3B]" />
             <h3 className="font-display text-base font-bold text-slate-900">
               Pemantauan Terbuka
             </h3>
@@ -730,7 +730,7 @@ export function HomeView({ data, isAuthenticated, onNavigate, onOpenLogin }: Hom
       {/* Clean Footer */}
       <footer className="border-t border-[#E2E8F0] pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-3.5 w-3.5 text-[#1E3A8A]" />
+          <BookOpen className="h-3.5 w-3.5 text-[#064E3B]" />
           <span>Buku Saku PKL Digital · {sekolahLabel}</span>
         </div>
         <div className="flex items-center gap-4">

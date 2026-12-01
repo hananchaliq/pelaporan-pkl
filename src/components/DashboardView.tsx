@@ -81,7 +81,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('laporan')}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
             >
               <FileText className="h-3.5 w-3.5" />
               Pratinjau &amp; Cetak Laporan
@@ -95,7 +95,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
         <div className="p-5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Progres Program Materi</span>
-            <BookOpen className="h-4 w-4 text-[#1E3A8A]" />
+            <BookOpen className="h-4 w-4 text-[#064E3B]" />
           </div>
           <p className="font-display text-2xl font-bold text-slate-900">
             <AnimatedNumber value={persenMateri} formatter={(v) => `${Math.round(v)}%`} />
@@ -164,7 +164,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('materi')}
-              className="text-xs font-semibold text-[#1E3A8A] hover:underline"
+              className="text-xs font-semibold text-[#064E3B] hover:underline"
             >
               Kelola Materi
             </button>
@@ -187,7 +187,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
                         m.status === 'Selesai'
                           ? 'bg-emerald-50 text-[#047857]'
                           : m.status === 'Berjalan'
-                            ? 'bg-blue-50 text-[#1E3A8A]'
+                            ? 'bg-emerald-50 text-[#064E3B]'
                             : 'bg-slate-100 text-slate-600'
                       }`}
                     >
@@ -199,7 +199,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
                       <AnimatedProgressBar
                         percent={pct}
                         delay={0.12 + idx * 0.04}
-                        barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
+                        barClassName={m.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#064E3B]'}
                       />
                     </div>
                     <span className="text-xs font-mono tabular-nums text-slate-600 shrink-0">
@@ -221,7 +221,7 @@ export function DashboardView({ data, onNavigate }: DashboardViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('kegiatan')}
-              className="text-xs font-semibold text-[#1E3A8A] hover:underline"
+              className="text-xs font-semibold text-[#064E3B] hover:underline"
             >
               Lihat Semua
             </button>

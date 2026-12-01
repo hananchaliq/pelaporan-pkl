@@ -62,7 +62,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 required
                 value={form.namaSiswa}
                 onChange={(e) => setForm({ ...form, namaSiswa: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
               />
             </div>
             <div>
@@ -74,7 +74,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 required
                 value={form.nisn}
                 onChange={(e) => setForm({ ...form, nisn: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
               />
             </div>
             <div>
@@ -87,7 +87,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 placeholder="Contoh: XI TKJ / XII AKL / XI PPLG"
                 value={form.kelasJurusan}
                 onChange={(e) => setForm({ ...form, kelasJurusan: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#064E3B] focus:outline-none"
               />
             </div>
             <div>
@@ -100,7 +100,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 placeholder="Contoh: MAKN Ende / SMK Negeri 1"
                 value={form.sekolah}
                 onChange={(e) => setForm({ ...form, sekolah: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#064E3B] focus:outline-none"
               />
             </div>
           </div>
@@ -118,7 +118,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 placeholder="Contoh: PT. Telkom / Dinas Kominfo / Bengkel Maju"
                 value={form.namaDudi}
                 onChange={(e) => setForm({ ...form, namaDudi: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1E3A8A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#064E3B] focus:outline-none"
               />
             </div>
             <div>
@@ -130,7 +130,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 required
                 value={form.alamatDudi}
                 onChange={(e) => setForm({ ...form, alamatDudi: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
               />
             </div>
             <div>
@@ -142,7 +142,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 required
                 value={form.pembimbingDudi}
                 onChange={(e) => setForm({ ...form, pembimbingDudi: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
               />
             </div>
             <div>
@@ -154,7 +154,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 required
                 value={form.pembimbingSekolah}
                 onChange={(e) => setForm({ ...form, pembimbingSekolah: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
               />
             </div>
             <div>
@@ -166,7 +166,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 required
                 value={form.periodeMulai}
                 onChange={(e) => setForm({ ...form, periodeMulai: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
               />
             </div>
             <div>
@@ -178,7 +178,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
                 required
                 value={form.periodeSelesai}
                 onChange={(e) => setForm({ ...form, periodeSelesai: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
               />
             </div>
           </div>
@@ -192,7 +192,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
               required
               value={form.judulLaporan}
               onChange={(e) => setForm({ ...form, judulLaporan: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
             />
           </div>
 
@@ -206,7 +206,7 @@ export function ProfileModal({ profile, onSave, onClose }: ProfileModalProps) {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+              className="rounded-lg bg-[#065F46] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
             >
               Simpan Perubahan
             </button>

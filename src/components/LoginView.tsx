@@ -93,13 +93,13 @@ export function LoginView({ onBackToHome }: LoginViewProps) {
         <div className="flex flex-col items-center text-center space-y-3">
           <div className="h-14 w-14 overflow-hidden rounded-2xl border border-[#E2E8F0] shadow-xs">
             <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-              <rect width="64" height="64" rx="14" fill="#1E3A8A" />
+              <rect width="64" height="64" rx="14" fill="#064E3B" />
               <rect x="11" y="11" width="42" height="42" rx="4" fill="#F8FAFC" />
               <path
                 d="M11 15C11 12.7909 12.7909 11 15 11H19V53H15C12.7909 53 11 51.2091 11 49V15Z"
-                fill="#2563EB"
+                fill="#059669"
               />
-              <rect x="24" y="22" width="22" height="4" rx="2" fill="#1E3A8A" />
+              <rect x="24" y="22" width="22" height="4" rx="2" fill="#064E3B" />
               <rect x="24" y="31" width="22" height="3.5" rx="1.75" fill="#94A3B8" />
               <rect x="24" y="39" width="15" height="3.5" rx="1.75" fill="#94A3B8" />
               <path d="M41 11H48V23L44.5 19.5L41 23V11Z" fill="#10B981" />
@@ -183,7 +183,7 @@ export function LoginView({ onBackToHome }: LoginViewProps) {
                         value={nama}
                         onChange={(e) => setNama(e.target.value)}
                         placeholder="Contoh: Hanan Chaliq"
-                        className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-[#1E3A8A] focus:outline-none"
+                        className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-[#064E3B] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -206,7 +206,7 @@ export function LoginView({ onBackToHome }: LoginViewProps) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="nama@sekolah.sch.id"
-                      className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-[#1E3A8A] focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-[#064E3B] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export function LoginView({ onBackToHome }: LoginViewProps) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimal 6 karakter"
-                      className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-[#1E3A8A] focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-[#064E3B] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export function LoginView({ onBackToHome }: LoginViewProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] disabled:opacity-60 transition-all"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] disabled:opacity-60 transition-all"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -260,7 +260,7 @@ export function LoginView({ onBackToHome }: LoginViewProps) {
                         setError(null);
                         setMode('register');
                       }}
-                      className="font-semibold text-[#1E3A8A] hover:underline"
+                      className="font-semibold text-[#064E3B] hover:underline"
                     >
                       Daftar sekarang
                     </button>
@@ -274,7 +274,7 @@ export function LoginView({ onBackToHome }: LoginViewProps) {
                         setError(null);
                         setMode('login');
                       }}
-                      className="font-semibold text-[#1E3A8A] hover:underline"
+                      className="font-semibold text-[#064E3B] hover:underline"
                     >
                       Masuk di sini
                     </button>
@@ -290,7 +290,7 @@ export function LoginView({ onBackToHome }: LoginViewProps) {
               <button
                 type="button"
                 onClick={onBackToHome}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Kembali ke Beranda</span>

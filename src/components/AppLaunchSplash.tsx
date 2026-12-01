@@ -35,7 +35,7 @@ export function AppLaunchSplash({ visible, sekolah, onComplete }: AppLaunchSplas
                   transition: { duration: 0.36, ease: EASE_OUT_EXPO },
                 }
           }
-          className="no-print fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#1E3A8A] px-6 text-white select-none"
+          className="no-print fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#064E3B] px-6 text-white select-none"
         >
           <div className="relative z-10 flex flex-col items-center text-center">
             {/* Animated Fieldbook Emblem */}
@@ -49,7 +49,7 @@ export function AppLaunchSplash({ visible, sekolah, onComplete }: AppLaunchSplas
                 <rect x="8" y="8" width="48" height="48" rx="6" fill="#F8FAFC" />
                 <motion.path
                   d="M8 14C8 10.6863 10.6863 8 14 8H19V56H14C10.6863 56 8 53.3137 8 50V14Z"
-                  fill="#2563EB"
+                  fill="#059669"
                   initial={shouldReduce ? { opacity: 1 } : { scaleY: 0 }}
                   animate={{ scaleY: 1 }}
                   transition={{ duration: 0.4, delay: 0.12, ease: EASE_OUT_EXPO }}
@@ -61,7 +61,7 @@ export function AppLaunchSplash({ visible, sekolah, onComplete }: AppLaunchSplas
                   width="23"
                   height="4.5"
                   rx="2.25"
-                  fill="#1E3A8A"
+                  fill="#064E3B"
                   initial={shouldReduce ? { scaleX: 1 } : { scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ duration: 0.35, delay: 0.22, ease: EASE_OUT_EXPO }}
@@ -115,7 +115,7 @@ export function AppLaunchSplash({ visible, sekolah, onComplete }: AppLaunchSplas
               initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.3, ease: EASE_OUT_EXPO }}
-              className="mt-1.5 font-mono text-xs tracking-wider text-blue-200 uppercase"
+              className="mt-1.5 font-mono text-xs tracking-wider text-emerald-200 uppercase"
             >
               {sekolah || 'Jurnal & Pelaporan Digital'}
             </motion.p>

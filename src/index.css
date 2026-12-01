@@ -23,15 +23,15 @@
     font-family: var(--font-sans);
     font-variant-numeric: lining-nums tabular-nums;
     font-feature-settings: "zero" 0, "ss01" 0;
-    background-color: #F8FAFC;
+    background-color: #F2FBF7;
     color: #0F172A;
     overscroll-behavior: none;
-    caret-color: #1E3A8A;
+    caret-color: #065F46;
   }
 
   ::selection {
-    background-color: rgba(30, 58, 138, 0.14);
-    color: #0F172A;
+    background-color: rgba(16, 185, 129, 0.22);
+    color: #064E3B;
   }
 
   h1, h2, h3, .font-display {
@@ -41,7 +41,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #1E3A8A;
+    outline: 2px solid #059669;
     outline-offset: 2px;
   }
 

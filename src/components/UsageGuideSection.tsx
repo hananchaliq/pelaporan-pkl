@@ -99,7 +99,7 @@ export function UsageGuideSection({ compact = false }: UsageGuideSectionProps) {
     <section className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#1E3A8A]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#064E3B]">
             <HelpCircle className="h-4 w-4" />
           </div>
           <div>
@@ -116,7 +116,7 @@ export function UsageGuideSection({ compact = false }: UsageGuideSectionProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="self-start sm:self-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#1E3A8A] hover:bg-slate-100 active:scale-95 transition-all"
+            className="self-start sm:self-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#064E3B] hover:bg-slate-100 active:scale-95 transition-all"
           >
             {expanded ? 'Tutup Panduan' : 'Buka Panduan'}
           </button>
@@ -143,7 +143,7 @@ export function UsageGuideSection({ compact = false }: UsageGuideSectionProps) {
                     <motion.div
                       layoutId={compact ? 'guide-pill-dash' : 'guide-pill-home'}
                       transition={SPRING_SNAPPY}
-                      className="absolute inset-0 rounded-lg bg-[#1E3A8A]"
+                      className="absolute inset-0 rounded-lg bg-[#064E3B]"
                     />
                   )}
                   <Icon className="relative z-10 h-3.5 w-3.5" />
@@ -169,7 +169,7 @@ export function UsageGuideSection({ compact = false }: UsageGuideSectionProps) {
                     key={step.title}
                     className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2"
                   >
-                    <div className="flex items-center gap-2 text-[#1E3A8A]">
+                    <div className="flex items-center gap-2 text-[#064E3B]">
                       <Icon className="h-4 w-4 shrink-0" />
                       <h3 className="font-display text-sm font-bold text-slate-900">
                         {step.title}

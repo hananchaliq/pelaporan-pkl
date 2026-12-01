@@ -98,7 +98,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all shrink-0"
         >
           <Plus className="h-4 w-4" />
           Tambah Materi
@@ -165,7 +165,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                             item.status === 'Selesai'
                               ? 'bg-emerald-50 text-[#047857]'
                               : item.status === 'Berjalan'
-                                ? 'bg-blue-50 text-[#1E3A8A]'
+                                ? 'bg-emerald-50 text-[#064E3B]'
                                 : 'bg-slate-100 text-slate-600'
                           }`}
                         >
@@ -210,7 +210,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                       <AnimatedProgressBar
                         percent={pct}
                         trackClassName="bg-[#E2E8F0]"
-                        barClassName={item.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#1E3A8A]'}
+                        barClassName={item.status === 'Selesai' ? 'bg-[#047857]' : 'bg-[#064E3B]'}
                       />
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -287,7 +287,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                     required
                     value={form.kode}
                     onChange={(e) => setForm({ ...form, kode: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -299,7 +299,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                     required
                     value={form.judul}
                     onChange={(e) => setForm({ ...form, judul: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
               </div>
@@ -313,7 +313,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                   required
                   value={form.kompetensiDasar}
                   onChange={(e) => setForm({ ...form, kompetensiDasar: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
@@ -330,7 +330,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                     onChange={(e) =>
                       setForm({ ...form, targetJam: Math.max(1, Number(e.target.value)) })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -345,7 +345,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                     onChange={(e) =>
                       setForm({ ...form, jamTerpenuhi: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -355,7 +355,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                     onChange={(e) =>
                       setForm({ ...form, status: e.target.value as MateriStatus })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#065F46] focus:outline-none"
                   >
                     <option value="Belum Mulai">Belum Mulai</option>
                     <option value="Berjalan">Berjalan</option>
@@ -372,7 +372,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                   rows={2}
                   value={form.catatan}
                   onChange={(e) => setForm({ ...form, catatan: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                   rows={2}
                   value={form.kendalaSolusi}
                   onChange={(e) => setForm({ ...form, kendalaSolusi: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
@@ -398,7 +398,7 @@ export function MateriView({ items, onChange }: MateriViewProps) {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-lg bg-[#065F46] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
                 >
                   Simpan Materi
                 </button>

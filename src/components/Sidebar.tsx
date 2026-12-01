@@ -54,10 +54,10 @@ function BrandEmblem({ sizeClass = 'h-9 w-9' }: { sizeClass?: string }) {
   return (
     <div className={`${sizeClass} shrink-0 overflow-hidden rounded-xl`}>
       <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        <rect width="64" height="64" rx="14" fill="#1E3A8A" />
+        <rect width="64" height="64" rx="14" fill="#064E3B" />
         <rect x="11" y="11" width="42" height="42" rx="4" fill="#F8FAFC" />
-        <path d="M11 15C11 12.7909 12.7909 11 15 11H19V53H15C12.7909 53 11 51.2091 11 49V15Z" fill="#2563EB" />
-        <rect x="24" y="22" width="22" height="4" rx="2" fill="#1E3A8A" />
+        <path d="M11 15C11 12.7909 12.7909 11 15 11H19V53H15C12.7909 53 11 51.2091 11 49V15Z" fill="#059669" />
+        <rect x="24" y="22" width="22" height="4" rx="2" fill="#064E3B" />
         <rect x="24" y="31" width="22" height="3.5" rx="1.75" fill="#94A3B8" />
         <rect x="24" y="39" width="15" height="3.5" rx="1.75" fill="#94A3B8" />
         <path d="M41 11H48V23L44.5 19.5L41 23V11Z" fill="#10B981" />
@@ -91,7 +91,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => void promptInstall()}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-3 py-2.5 text-xs font-semibold text-white hover:bg-blue-900 active:scale-[0.98] transition-all"
+          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-3 py-2.5 text-xs font-semibold text-white hover:bg-emerald-900 active:scale-[0.98] transition-all"
         >
           <Smartphone className="h-3.5 w-3.5" />
           <span>Install Aplikasi ke HP</span>
@@ -101,15 +101,15 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => setShowIosGuide((v) => !v)}
-          className="w-full flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-semibold text-[#1E3A8A] active:scale-[0.98] transition-transform"
+          className="w-full flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-[#064E3B] active:scale-[0.98] transition-transform"
         >
           <Smartphone className="h-3.5 w-3.5" />
           <span>Install di iPhone / iPad</span>
         </button>
       )}
       {showIosGuide && (
-        <div className="rounded-xl border border-blue-200 bg-blue-50/80 p-2.5 text-[11px] leading-relaxed text-slate-700">
-          Ketuk ikon <Share className="inline h-3 w-3 text-[#1E3A8A]" /> <strong>Bagikan</strong> di
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 text-[11px] leading-relaxed text-slate-700">
+          Ketuk ikon <Share className="inline h-3 w-3 text-[#064E3B]" /> <strong>Bagikan</strong> di
           Safari, lalu pilih <strong>Tambah ke Layar Utama</strong>.
         </div>
       )}
@@ -175,7 +175,7 @@ export function Sidebar({
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-900">{profile.namaSiswa}</p>
                   <p className="truncate text-xs text-slate-600">{profile.kelasJurusan}</p>
-                  <p className="mt-1 truncate text-xs font-semibold text-[#1E3A8A]">{profile.namaDudi}</p>
+                  <p className="mt-1 truncate text-xs font-semibold text-[#064E3B]">{profile.namaDudi}</p>
                 </div>
                 <button
                   type="button"
@@ -198,20 +198,20 @@ export function Sidebar({
                     type="button"
                     onClick={() => onSelectTab(item.id)}
                     className={`relative w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
-                      isActive ? 'text-[#1E3A8A]' : 'text-slate-700 hover:bg-slate-100/70'
+                      isActive ? 'text-[#064E3B]' : 'text-slate-700 hover:bg-slate-100/70'
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="active-sidebar-pill"
                         transition={{ type: 'spring', duration: 0.3, bounce: 0.12 }}
-                        className="absolute inset-0 rounded-xl bg-blue-50/90 border border-blue-200/80"
+                        className="absolute inset-0 rounded-xl bg-emerald-50/90 border border-emerald-200/80"
                       />
                     )}
-                    <Icon className={`relative z-10 h-4 w-4 shrink-0 ${isActive ? 'text-[#1E3A8A]' : 'text-slate-500'}`} />
+                    <Icon className={`relative z-10 h-4 w-4 shrink-0 ${isActive ? 'text-[#064E3B]' : 'text-slate-500'}`} />
                     <div className="relative z-10 min-w-0">
                       <div className="text-sm font-semibold leading-tight">{item.label}</div>
-                      <div className={`text-[11px] truncate ${isActive ? 'text-blue-900/75' : 'text-slate-500'}`}>
+                      <div className={`text-[11px] truncate ${isActive ? 'text-emerald-900/75' : 'text-slate-500'}`}>
                         {item.desc}
                       </div>
                     </div>
@@ -246,7 +246,7 @@ export function Sidebar({
             aria-label="Cetak Laporan"
             className={`rounded-lg border p-2 transition-colors active:scale-95 ${
               activeTab === 'laporan'
-                ? 'border-blue-200 bg-blue-50 text-[#1E3A8A]'
+                ? 'border-emerald-200 bg-emerald-50 text-[#064E3B]'
                 : 'border-[#E2E8F0] bg-white text-slate-700'
             }`}
           >
@@ -298,14 +298,14 @@ export function Sidebar({
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 className={`relative flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold transition-colors active:scale-95 ${
-                  isActive ? 'text-[#1E3A8A]' : 'text-slate-500'
+                  isActive ? 'text-[#064E3B]' : 'text-slate-500'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="active-mobile-tab"
                     transition={{ type: 'spring', duration: 0.28, bounce: 0.14 }}
-                    className="absolute inset-x-1.5 inset-y-1 rounded-xl bg-blue-50/95 border border-blue-200/70 -z-10"
+                    className="absolute inset-x-1.5 inset-y-1 rounded-xl bg-emerald-50/95 border border-emerald-200/70 -z-10"
                   />
                 )}
                 <Icon className="h-4 w-4" />
