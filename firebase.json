@@ -1,5 +1,20 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Buku Saku PKL",
+        "supportEmail": "hananxpplg@gmail.com",
+        "authorizedRedirectUris": [
+          "https://pelaporan-pkl-naan.firebaseapp.com/__/auth/handler",
+          "https://pelaporan-pkl.vercel.app/__/auth/handler",
+          "https://report-pkl.naan.my.id/__/auth/handler",
+          "http://localhost:5173"
+        ]
+      }
+    }
   }
 }
